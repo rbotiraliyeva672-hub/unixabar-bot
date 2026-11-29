@@ -1,0 +1,16 @@
+# Secrets
+.env
+.env.txt
+.dev.vars*
+
+# Local data
+*.db
+*.db-shm
+*.db-wal
+
+# Tooling
+node_modules/
+.wrangler/
+__pycache__/
+venv/
+.venv/

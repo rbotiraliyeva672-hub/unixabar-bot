@@ -1,0 +1,60 @@
+UniXabar — universitet talabalari uchun e'lonlar boti
+=====================================================
+
+Bot: @UniXabar_bot. 24/7 ishlaydi (Cloudflare Workers, bepul).
+
+UniXabar universitet e'lonlarini har bir talabaga aynan o'ziga tegishli
+qismida yetkazadi: butun universitet, fakultet, yo'nalish yoki kurs bo'yicha.
+
+Nima uchun kerak
+----------------
+Muhim xabarlar (dars jadvali o'zgarishi, tadbirlar, imtihonlar, tanlovlar)
+umumiy guruhlarda yo'qolib ketadi yoki hammaga bir xil yuboriladi.
+UniXabar har bir talabaga faqat unga tegishli e'lonni yuboradi, admin esa
+kim o'qiganini ko'radi.
+
+Talabalar uchun
+---------------
+- /start — 3 qadamda ro'yxatdan o'tish: fakultet → yo'nalish → kurs.
+- Asosiy menyu:
+  📢 So'nggi e'lonlar — oxirgi 30 kundagi o'ziga tegishli e'lonlar
+     (keyinroq qo'shilgan talaba ham muhim e'lonni o'tkazib yubormaydi);
+  ✉️ Savol yuborish — fakultet adminiga savol, javob shu botga keladi;
+  👤 Profil — ma'lumotlarni ko'rish va o'zgartirish;
+  ℹ️ Yordam.
+- E'lon ostidagi «✅ Tanishdim» tugmasi.
+
+Adminlar uchun (/admin — admin panel)
+-------------------------------------
+- 📨 E'lon yuborish: auditoriya (hamma / fakultet / yo'nalish) + kurs filtri.
+  Matn, rasm, albom, video, fayl, ovozli xabar.
+- Yuborishdan oldin ko'rib chiqish: necha talabaga borishi, sozlamalar:
+  🔕 ovozsiz yuborish, 👀 «Tanishdim» tugmasi.
+- ⏰ Keyinroq yuborish — Toshkent vaqti bilan (masalan 14:30 yoki 25.12 09:00).
+- 📜 Tarix: yetib bordi / botni bloklagan / «Tanishdim» bosganlar foizi.
+- 🗑 E'lonni qaytarib olish — xato e'lonni 48 soat ichida barcha talabalar
+  chatidan o'chirish.
+- ❓ Talabalar savollari admin'ga keladi, javob — savol xabariga reply.
+- 📊 Statistika: fakultet, yo'nalish, kurs bo'yicha.
+- 📥 Talabalar ro'yxati CSV (Excel) faylida.
+
+Rollar
+------
+- Super admin — hamma auditoriyaga e'lon, adminlarni boshqarish.
+- Fakultet admini — faqat o'z fakulteti; huquqlar har bir amalda server
+  tomonida tekshiriladi.
+
+Buyruqlar
+---------
+Talaba:  /start /me /news /ask /help /cancel
+Admin:   /admin /broadcast /scheduled /history /stats /export
+Super:   /addadmin /admins /removeadmin
+
+Texnik ma'lumot
+---------------
+- Cloudflare Workers + Durable Objects (SQLite) — server kerak emas, bepul, 24/7.
+- JavaScript (bog'liqliklarsiz), modulli arxitektura, 24 ta avtomatik test.
+- Ommaviy yuborish fon rejimida, Telegram limitlariga mos (25 xabar/soniya,
+  429 da avtomatik kutish).
+- Webhook maxfiy kalit bilan himoyalangan, takroriy update'lar e'tiborsiz qoldiriladi.
+- Batafsil: cloudflare/README.md

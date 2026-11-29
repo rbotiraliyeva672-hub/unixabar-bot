@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "unixabar",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  "durable_objects": {
+    "bindings": [{ "name": "BOT", "class_name": "BotCore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BotCore"] }],
+  "vars": {
+    "SUPER_ADMIN_ID": "7236627973"
+  },
+  "observability": { "enabled": true }
+  // Secrets (wrangler secret put): BOT_TOKEN, WEBHOOK_SECRET
+}

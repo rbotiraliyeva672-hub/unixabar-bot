@@ -1,0 +1,15 @@
+{
+  "name": "unixabar-bot",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "UniXabar — universitet e'lonlari Telegram boti (Cloudflare Workers + Durable Objects)",
+  "scripts": {
+    "test": "node --test --experimental-sqlite test/",
+    "deploy": "npm test && npx wrangler@4 deploy",
+    "logs": "npx wrangler@4 tail"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}
