@@ -1,5 +1,6 @@
 // Sof funksiyalar: formatlash, auditoriya, vaqt, CSV. Tashqi bog'liqliklarsiz — testlash oson.
 import { TZ_OFFSET_MIN, MAX_SCHEDULE_DAYS } from "./config.js";
+import { t, courseLabel } from "./i18n.js";
 
 export const esc = (s) =>
   String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -31,12 +32,12 @@ export function parseCommand(text) {
 // Auditoriya: { type: "all" | "faculty" | "specialty", faculty, specialty, course }
 // course = null — barcha kurslar.
 
-export function describeAudience(a) {
+export function describeAudience(a, lang = "uz") {
   let s;
-  if (a.type === "all") s = "📢 Barcha talabalar";
+  if (a.type === "all") s = t(lang, "aud.all");
   else if (a.type === "faculty") s = `🏛 ${a.faculty}`;
   else s = `🎯 ${a.faculty} — ${a.specialty}`;
-  if (a.course) s += ` · ${a.course}`;
+  if (a.course) s += ` · ${courseLabel(lang, a.course)}`;
   return s;
 }
 

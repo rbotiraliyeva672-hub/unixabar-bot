@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { makeBot, SqlAdapter, tgError, SUPER, FAC_ADMIN } from "./helpers.js";
 import { Db } from "../src/db.js";
-import { FACULTY_NAMES, FACULTIES, MENU } from "../src/config.js";
+import { FACULTY_NAMES, FACULTIES } from "../src/config.js";
+import { t } from "../src/i18n.js";
+
+const MENU = { archive: t("uz", "menu.archive"), ask: t("uz", "menu.ask"), admin: t("uz", "menu.admin") };
 
 const F0 = FACULTY_NAMES[0];
 
@@ -14,8 +17,8 @@ test("migratsiya: v1 bazasi ma'lumotlarni yo'qotmasdan v2 ga ko'tariladi", () =>
   sql.exec("INSERT INTO users (user_id, faculty, specialty) VALUES (5, 'A', 'B')");
   sql.exec("INSERT INTO fsm (user_id, state, data) VALUES (5, 'bc_confirm', '{}')");
   const db = new Db(sql);
-  assert.equal(db.migrate(), 2);
-  assert.equal(db.migrate(), 2); // idempotent
+  assert.equal(db.migrate(), 3);
+  assert.equal(db.migrate(), 3); // idempotent
   const u = db.getUser(5);
   assert.equal(u.faculty, "A");
   assert.equal(u.course, null);
@@ -38,6 +41,8 @@ test("eski foydalanuvchi kurssiz bo'lsa /start kursni so'raydi", async () => {
   const h = makeBot();
   h.bot.db.q("INSERT INTO users (user_id, faculty, specialty, is_active) VALUES (101, ?, ?, 1)", F0, FACULTIES[F0][0]);
   await h.msg(101, "/start");
+  assert.equal(h.bot.db.getState(101).state, "lang_pick", "avval til so'raladi");
+  await h.cb(101, "lang_uz");
   assert.equal(h.bot.db.getState(101).state, "reg_course");
   await h.cb(101, "reg_course_4");
   assert.equal(h.bot.db.getUser(101).course, "Magistratura");

@@ -53,6 +53,10 @@ const MIGRATIONS = [
     // v1 dialog holatlari yangi formatga mos emas — tozalaymiz
     `DELETE FROM fsm`,
   ],
+  // v3 — foydalanuvchi tili (ro'yxatdan o'tishdan oldin ham tanlanadi)
+  [
+    `CREATE TABLE IF NOT EXISTS prefs (user_id INTEGER PRIMARY KEY, lang TEXT)`,
+  ],
 ];
 
 export class Db {
@@ -123,6 +127,25 @@ export class Db {
     return this.q("SELECT user_id FROM admins WHERE role = 'super_admin'").map((r) => r.user_id);
   }
 
+  // ----------------------------- til ----------------------------------------
+
+  getLang(userId) {
+    return this.q1("SELECT lang FROM prefs WHERE user_id = ?", userId)?.lang ?? null;
+  }
+
+  setLang(userId, lang) {
+    this.q(`INSERT INTO prefs (user_id, lang) VALUES (?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET lang = excluded.lang`, userId, lang);
+  }
+
+  /** {userId: lang} — ommaviy yuborishda har bir talabaga o'z tilida tugma. */
+  langsOf(userIds) {
+    if (!userIds.length) return {};
+    const rows = this.q(`SELECT user_id, lang FROM prefs WHERE user_id IN (${userIds.map(() => "?").join(",")})`,
+      ...userIds);
+    return Object.fromEntries(rows.map((r) => [r.user_id, r.lang]));
+  }
+
   // ----------------------------- talabalar ----------------------------------
 
   getUser(userId) {
@@ -174,10 +197,12 @@ export class Db {
   }
 
   exportUsers(faculty = null) {
-    const cols = "user_id, full_name, username, faculty, specialty, course, is_active, registered_at";
+    const cols = `u.user_id, u.full_name, u.username, u.faculty, u.specialty, u.course, p.lang,
+                  u.is_active, u.registered_at`;
+    const from = "FROM users u LEFT JOIN prefs p ON p.user_id = u.user_id";
     return faculty
-      ? this.q(`SELECT ${cols} FROM users WHERE faculty = ? ORDER BY specialty, course, full_name`, faculty)
-      : this.q(`SELECT ${cols} FROM users ORDER BY faculty, specialty, course, full_name`);
+      ? this.q(`SELECT ${cols} ${from} WHERE u.faculty = ? ORDER BY u.specialty, u.course, u.full_name`, faculty)
+      : this.q(`SELECT ${cols} ${from} ORDER BY u.faculty, u.specialty, u.course, u.full_name`);
   }
 
   // ----------------------------- holat (FSM) --------------------------------

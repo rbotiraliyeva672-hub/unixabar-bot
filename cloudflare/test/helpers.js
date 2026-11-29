@@ -117,8 +117,9 @@ export function makeBot({ now = Date.UTC(2026, 10, 30, 6, 0) } = {}) {
         },
       });
     },
-    async register(uid, fac = 0, spec = 0, course = 0) {
+    async register(uid, fac = 0, spec = 0, course = 0, lang = "uz") {
       await h.msg(uid, "/start");
+      if (bot.db.getState(uid).state === "lang_pick") await h.cb(uid, `lang_${lang}`);
       await h.cb(uid, `reg_fac_${fac}`);
       await h.cb(uid, `reg_spec_${spec}`);
       await h.cb(uid, `reg_course_${course}`);
