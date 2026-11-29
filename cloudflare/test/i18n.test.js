@@ -24,6 +24,13 @@ test("menyu tugmalari: har bir tildagi matn to'g'ri amalga olib boradi", () => {
   }
 });
 
+test("bot tavsifi Telegram limitlariga sig'adi (512 / 120)", () => {
+  for (const lang of LANGS) {
+    assert.ok(t(lang, "bot.description").length <= 512, lang);
+    assert.ok(t(lang, "bot.short").length <= 120, lang);
+  }
+});
+
 test("Telegram buyruqlari tavsifi 3–256 belgi", () => {
   for (const lang of LANGS) {
     for (const c of commandsFor(lang, "super_admin")) {

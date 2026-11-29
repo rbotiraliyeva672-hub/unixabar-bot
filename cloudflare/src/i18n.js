@@ -7,6 +7,8 @@ export const DEFAULT_LANG = "uz";
 export const LANG_NAMES = { uz: "🇺🇿 O'zbekcha", ru: "🇷🇺 Русский", en: "🇬🇧 English" };
 
 const uz = {
+  "bot.description": "🎓 UniXabar — universitet e'lonlari boti.\n\nMuhim xabarlar endi umumiy guruhlarda yo'qolmaydi: dars jadvali, imtihonlar, tadbirlar va tanlovlar haqidagi e'lonlar aynan sizning fakultetingiz, yo'nalishingiz va kursingizga keladi.\n\n✅ 1 daqiqada ro'yxatdan o'tish\n📢 Faqat sizga tegishli e'lonlar\n✉️ Fakultet adminiga savol\n🌐 O'zbekcha · Русский · English\n\n«Start» tugmasini bosing 👇",
+  "bot.short": "Universitet e'lonlari: fakultet, yo'nalish va kurs bo'yicha. Savollar — to'g'ridan-to'g'ri adminga.",
   "lang.choose": "🌐 Tilni tanlang · Выберите язык · Choose language:",
   "lang.set": "✅ Til: O'zbekcha",
   "back": "⬅️ Orqaga",
@@ -238,6 +240,8 @@ const uz = {
 };
 
 const ru = {
+  "bot.description": "🎓 UniXabar — бот университетских объявлений.\n\nВажные сообщения больше не теряются в общих чатах: объявления о расписании, экзаменах, мероприятиях и конкурсах приходят именно вашему факультету, направлению и курсу.\n\n✅ Регистрация за 1 минуту\n📢 Только то, что касается вас\n✉️ Вопрос администратору факультета\n🌐 O'zbekcha · Русский · English\n\nНажмите «Start» 👇",
+  "bot.short": "Объявления университета по факультету, направлению и курсу. Вопросы — напрямую администратору.",
   "lang.choose": uz["lang.choose"],
   "lang.set": "✅ Язык: Русский",
   "back": "⬅️ Назад",
@@ -469,6 +473,8 @@ const ru = {
 };
 
 const en = {
+  "bot.description": "🎓 UniXabar — the university announcements bot.\n\nImportant news no longer gets lost in group chats: announcements about schedules, exams, events and competitions reach exactly your faculty, program and year.\n\n✅ Sign up in 1 minute\n📢 Only what concerns you\n✉️ Ask your faculty admin\n🌐 O'zbekcha · Русский · English\n\nPress «Start» 👇",
+  "bot.short": "University announcements by faculty, program and year. Questions go straight to the admins.",
   "lang.choose": uz["lang.choose"],
   "lang.set": "✅ Language: English",
   "back": "⬅️ Back",

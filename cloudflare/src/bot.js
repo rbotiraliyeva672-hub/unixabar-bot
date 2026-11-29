@@ -168,9 +168,12 @@ export class Bot {
       secret_token: this.env.WEBHOOK_SECRET,
       allowed_updates: ALLOWED_UPDATES,
     });
-    await this.api.call("setMyCommands", { commands: commandsFor(DEFAULT_LANG) });
+    // Buyruqlar, tavsif (/start dan oldin ko'rinadi) va "Bot haqida" — har bir til uchun
     for (const l of LANGS) {
-      if (l !== DEFAULT_LANG) await this.api.call("setMyCommands", { commands: commandsFor(l), language_code: l });
+      const lc = l === DEFAULT_LANG ? {} : { language_code: l };
+      await this.api.call("setMyCommands", { commands: commandsFor(l), ...lc });
+      await this.api.call("setMyDescription", { description: t(l, "bot.description"), ...lc });
+      await this.api.call("setMyShortDescription", { short_description: t(l, "bot.short"), ...lc });
     }
     for (const a of this.db.listAdmins()) await this.refreshCommands(a.user_id);
     const info = await this.api.call("getWebhookInfo", {});
