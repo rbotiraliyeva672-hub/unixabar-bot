@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { TransitionSeries, linearTiming, springTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
@@ -24,6 +24,8 @@ export const TOTAL = SCENES.reduce((a, b) => a + b, 0) - TRANSITIONS.reduce((a, 
 
 export const Main: React.FC = () => (
   <AbsoluteFill>
+    {/* Original musiqa va effektlar: music/generate.mjs (npm run music) */}
+    <Audio src={staticFile("music.wav")} />
     <Background />
     <TransitionSeries>
       <TransitionSeries.Sequence durationInFrames={SCENES[0]}><Hook /></TransitionSeries.Sequence>

@@ -4,8 +4,9 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render Main out/UniXabar.mp4",
-    "still": "remotion still Main"
+    "render": "node music/generate.mjs && remotion render Main out/UniXabar.mp4",
+    "still": "remotion still Main",
+    "music": "node music/generate.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.543",
