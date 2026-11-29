@@ -11,6 +11,7 @@ import {
 } from "./utils.js";
 import { t, normLang, LANGS, LANG_NAMES, DEFAULT_LANG, courseLabel, MENU_ACTIONS, commandsFor } from "./i18n.js";
 import { jobAudience } from "./db.js";
+import { withColoredButtons } from "./colors.js";
 
 const SUPER_TARGETS = new Set(["bc_target_all", "bc_target_faculty", "bc_target_specialty"]);
 const OWN_TARGETS = new Set(["bc_own_fac", "bc_own_spec"]);
@@ -85,7 +86,7 @@ export class Bot {
    */
   constructor({ db, api, alarms, env, now = () => Date.now() }) {
     this.db = db;
-    this.api = api;
+    this.api = withColoredButtons(api); // barcha tugmalar rangli
     this.alarms = alarms;
     this.env = env;
     this.now = now;
