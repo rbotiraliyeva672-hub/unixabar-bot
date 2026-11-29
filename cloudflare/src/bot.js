@@ -3,6 +3,7 @@
 import {
   FACULTIES, FACULTY_NAMES, COURSES, CHUNK_SIZE, ALBUM_WAIT_MS, TICK_MS, RECALL_WINDOW_MS,
   QUESTION_COOLDOWN_MS, QUESTION_MAX_LEN, ARCHIVE_LIMIT, ARCHIVE_DAYS, HISTORY_LIMIT, ALLOWED_UPDATES,
+  SUPPORT_USERNAMES,
 } from "./config.js";
 import {
   esc, fullName, btn, column, single, pick, idFrom, parseCommand, describeAudience, audienceMatches,
@@ -13,6 +14,7 @@ import { jobAudience } from "./db.js";
 
 const SUPER_TARGETS = new Set(["bc_target_all", "bc_target_faculty", "bc_target_specialty"]);
 const OWN_TARGETS = new Set(["bc_own_fac", "bc_own_spec"]);
+const SUPPORT_CONTACTS = SUPPORT_USERNAMES.map((u) => "@" + u).join(" · ");
 const STATUS_ICON = { scheduled: "⏰", running: "⏳", done: "✅", recalling: "🗑", recalled: "🗑", cancelled: "❌" };
 
 // ----------------------------- klaviaturalar --------------------------------
@@ -44,8 +46,8 @@ function langKb() {
 
 function mainKeyboard(lang, isAdmin) {
   const m = (k) => ({ text: t(lang, `menu.${k}`) });
-  const rows = [[m("archive"), m("ask")], [m("profile"), m("help")]];
-  if (isAdmin) rows.push([m("admin")]);
+  const rows = [[m("archive"), m("ask")], [m("profile"), m("support")]];
+  rows.push(isAdmin ? [m("help"), m("admin")] : [m("help")]);
   return { keyboard: rows, resize_keyboard: true, is_persistent: true };
 }
 
@@ -113,16 +115,21 @@ export class Bot {
     return fn;
   }
 
-  send(chatId, text, markup) {
+  /** Har bir xabar ostidagi texnik yordam qatori (qabul qiluvchi tilida). */
+  withFooter(chatId, text) {
+    return `${text}\n\n<i>${t(this.langOf(chatId), "footer", { contacts: SUPPORT_CONTACTS })}</i>`;
+  }
+
+  send(chatId, text, markup, { footer = true } = {}) {
     return this.api.safe("sendMessage", {
-      chat_id: chatId, text, parse_mode: "HTML", reply_markup: markup,
+      chat_id: chatId, text: footer ? this.withFooter(chatId, text) : text, parse_mode: "HTML", reply_markup: markup,
       link_preview_options: { is_disabled: true },
     });
   }
 
   edit(chatId, messageId, text, markup) {
     return this.api.safe("editMessageText", {
-      chat_id: chatId, message_id: messageId, text, parse_mode: "HTML", reply_markup: markup,
+      chat_id: chatId, message_id: messageId, text: this.withFooter(chatId, text), parse_mode: "HTML", reply_markup: markup,
       link_preview_options: { is_disabled: true },
     });
   }
@@ -172,7 +179,7 @@ export class Bot {
     for (const l of LANGS) {
       const lc = l === DEFAULT_LANG ? {} : { language_code: l };
       await this.api.call("setMyCommands", { commands: commandsFor(l), ...lc });
-      await this.api.call("setMyDescription", { description: t(l, "bot.description"), ...lc });
+      await this.api.call("setMyDescription", { description: t(l, "bot.description", { contacts: SUPPORT_CONTACTS }), ...lc });
       await this.api.call("setMyShortDescription", { short_description: t(l, "bot.short"), ...lc });
     }
     for (const a of this.db.listAdmins()) await this.refreshCommands(a.user_id);
@@ -224,7 +231,10 @@ export class Bot {
     const action = MENU_ACTIONS[msg.text];
     if (action) {
       this.db.clearState(uid);
-      const h = { archive: this.cmdNews, ask: this.cmdAsk, profile: this.cmdMe, help: this.cmdHelp, admin: this.cmdAdmin }[action];
+      const h = {
+        archive: this.cmdNews, ask: this.cmdAsk, profile: this.cmdMe, help: this.cmdHelp,
+        admin: this.cmdAdmin, support: this.cmdSupport,
+      }[action];
       return h.call(this, msg, "");
     }
 
@@ -253,7 +263,7 @@ export class Bot {
 
   get commands() {
     return {
-      start: this.cmdStart, help: this.cmdHelp, me: this.cmdMe, cancel: this.cmdCancel, lang: this.cmdLang,
+      start: this.cmdStart, help: this.cmdHelp, support: this.cmdSupport, me: this.cmdMe, cancel: this.cmdCancel, lang: this.cmdLang,
       news: this.cmdNews, ask: this.cmdAsk, admin: this.cmdAdmin, broadcast: this.cmdBroadcast,
       history: this.cmdHistory, scheduled: this.cmdScheduled, stats: this.cmdStats, export: this.cmdExport,
       addadmin: this.cmdAddAdmin, admins: this.cmdAdmins, removeadmin: this.cmdRemoveAdmin,
@@ -289,6 +299,19 @@ export class Bot {
     }
     this.db.setState(from.id, "reg_fac");
     return this.send(from.id, tr("start.welcome", { name }), facultiesKb("reg_fac_"));
+  }
+
+  async cmdSupport(msg) {
+    const uid = msg.from.id;
+    const tr = this.tr(uid);
+    const text = tr("support.text", {
+      profile: tr("menu.profile"), archive: tr("menu.archive"), ask: tr("menu.ask"),
+      contacts: SUPPORT_USERNAMES.map((u) => `• @${u}`).join("\n"),
+    });
+    const markup = {
+      inline_keyboard: SUPPORT_USERNAMES.map((u) => [{ text: tr("support.write", { name: "@" + u }), url: `https://t.me/${u}` }]),
+    };
+    return this.send(uid, text, markup, { footer: false }); // kontaktlar matnning o'zida bor
   }
 
   async cmdLang(msg) {

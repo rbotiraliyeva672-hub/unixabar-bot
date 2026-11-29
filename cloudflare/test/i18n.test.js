@@ -18,7 +18,7 @@ test("lug'at: har bir kalit 3 tilda bor va o'rinbosarlar bir xil", () => {
 
 test("menyu tugmalari: har bir tildagi matn to'g'ri amalga olib boradi", () => {
   for (const lang of LANGS) {
-    for (const a of ["archive", "ask", "profile", "help", "admin"]) {
+    for (const a of ["archive", "ask", "profile", "help", "admin", "support"]) {
       assert.equal(MENU_ACTIONS[t(lang, `menu.${a}`)], a, `${lang}/${a}`);
     }
   }
@@ -101,4 +101,29 @@ test("admin paneli admin tilida", async () => {
   h.bot.db.setLang(SUPER, "ru");
   await h.msg(SUPER, "/admin");
   assert.match(h.api.lastText(SUPER), /Админ-панель[\s\S]*Активных студентов/);
+});
+
+test("texnik yordam: batafsil bo'lim, ikkala administrator va havola tugmalari", async () => {
+  const h = makeBot();
+  await h.register(501, 0, 0, 0, "ru");
+  await h.msg(501, t("ru", "menu.support"));
+  const m = h.api.to(501).at(-1);
+  assert.match(m.text, /Техподдержка[\s\S]*Частые вопросы[\s\S]*• @btrlvxlll12\n• @whiiyh/);
+  const urls = m.reply_markup.inline_keyboard.flat().map((b) => b.url);
+  assert.deepEqual(urls, ["https://t.me/btrlvxlll12", "https://t.me/whiiyh"]);
+  await h.msg(501, "/support");
+  assert.match(h.api.lastText(501), /Администраторы/);
+});
+
+test("har bir bot xabari ostida texnik yordam kontaktlari (foydalanuvchi tilida)", async () => {
+  const h = makeBot();
+  await h.register(601, 0, 0, 0, "en");
+  await h.register(602, 0, 0, 0, "uz");
+  const texts = h.api.calls
+    .filter((c) => ["sendMessage", "editMessageText"].includes(c.method))
+    .map((c) => c.params);
+  assert.ok(texts.length > 6);
+  for (const p of texts) assert.match(p.text, /@btrlvxlll12 · @whiiyh<\/i>$/);
+  assert.match(h.api.lastText(601), /🛠 Support: @btrlvxlll12/);
+  assert.match(h.api.lastText(602), /🛠 Texnik yordam: @btrlvxlll12/);
 });

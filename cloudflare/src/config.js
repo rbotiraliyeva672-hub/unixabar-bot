@@ -72,3 +72,6 @@ export const ARCHIVE_DAYS = 30;
 export const HISTORY_LIMIT = 10;
 
 export const ALLOWED_UPDATES = ["message", "callback_query", "my_chat_member"];
+
+// Texnik yordam — har bir xabar ostida va /support bo'limida ko'rsatiladi
+export const SUPPORT_USERNAMES = ["btrlvxlll12", "whiiyh"];

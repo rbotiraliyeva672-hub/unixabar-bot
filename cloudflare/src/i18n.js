@@ -7,7 +7,12 @@ export const DEFAULT_LANG = "uz";
 export const LANG_NAMES = { uz: "🇺🇿 O'zbekcha", ru: "🇷🇺 Русский", en: "🇬🇧 English" };
 
 const uz = {
-  "bot.description": "🎓 UniXabar — universitet e'lonlari boti.\n\nMuhim xabarlar endi umumiy guruhlarda yo'qolmaydi: dars jadvali, imtihonlar, tadbirlar va tanlovlar haqidagi e'lonlar aynan sizning fakultetingiz, yo'nalishingiz va kursingizga keladi.\n\n✅ 1 daqiqada ro'yxatdan o'tish\n📢 Faqat sizga tegishli e'lonlar\n✉️ Fakultet adminiga savol\n🌐 O'zbekcha · Русский · English\n\n«Start» tugmasini bosing 👇",
+  "menu.support": "🆘 Texnik yordam",
+  "cmd.support": "Texnik yordam va administratorlar",
+  "footer": "🛠 Texnik yordam: {contacts}",
+  "support.write": "✍️ {name} ga yozish",
+  "support.text": "🆘 <b>Texnik yordam</b>\n\n<b>UniXabar qanday ishlaydi?</b>\nBot universitet e'lonlarini fakultetingiz, yo'nalishingiz va kursingizga qarab yuboradi. Shuning uchun ma'lumotlaringiz to'g'ri bo'lishi muhim.\n\n<b>❓ Ko'p beriladigan savollar</b>\n\n<b>1. E'lonlar kelmayapti</b>\n• «{profile}» bo'limida fakultet, yo'nalish va kursni tekshiring.\n• Botni bloklamaganingiz va bildirishnomalar yoqilganiga ishonch hosil qiling.\n• O'tkazib yuborilgan e'lonlar — «{archive}».\n\n<b>2. Fakultet yoki kursni noto'g'ri tanladim</b>\n«{profile}» → «✏️ Ma'lumotlarni o'zgartirish».\n\n<b>3. Tilni o'zgartirish</b>\n/lang buyrug'i yoki «{profile}» → «🌐 Tilni o'zgartirish».\n\n<b>4. O'qish bo'yicha savolim bor</b>\n«{ask}» — savol fakultet adminiga boradi, javob shu botga keladi.\n\n<b>5. Bot javob bermayapti</b>\n/start bosing. Muammo qolsa — administratorlarga yozing.\n\n<b>👨‍💻 Administratorlar</b>\n{contacts}\n\n<i>Murojaat qilganda muammoni, qaysi tugmani bosganingizni va iloji bo'lsa skrinshot yuboring — shunda tezroq yordam beramiz.</i>",
+  "bot.description": "🎓 UniXabar — universitet e'lonlari boti.\n\nMuhim xabarlar endi umumiy guruhlarda yo'qolmaydi: dars jadvali, imtihonlar, tadbirlar va tanlovlar haqidagi e'lonlar aynan sizning fakultetingiz, yo'nalishingiz va kursingizga keladi.\n\n✅ 1 daqiqada ro'yxatdan o'tish\n📢 Faqat sizga tegishli e'lonlar\n✉️ Fakultet adminiga savol\n🌐 O'zbekcha · Русский · English\n🛠 Texnik yordam: {contacts}\n\n«Start» tugmasini bosing 👇",
   "bot.short": "Universitet e'lonlari: fakultet, yo'nalish va kurs bo'yicha. Savollar — to'g'ridan-to'g'ri adminga.",
   "lang.choose": "🌐 Tilni tanlang · Выберите язык · Choose language:",
   "lang.set": "✅ Til: O'zbekcha",
@@ -56,7 +61,7 @@ const uz = {
   "all_courses": "🎓 Barcha kurslar",
   "aud.all": "📢 Barcha talabalar",
 
-  "help.user": "ℹ️ <b>UniXabar</b> — universitet e'lonlari boti.\n\n{archive} — sizga tegishli oxirgi e'lonlar\n{ask} — fakultet adminiga savol\n{profile} — ma'lumotlar va til\n\n/start — bosh menyu\n/lang — tilni o'zgartirish\n/cancel — joriy amalni bekor qilish",
+  "help.user": "ℹ️ <b>UniXabar</b> — universitet e'lonlari boti.\n\n{archive} — sizga tegishli oxirgi e'lonlar\n{ask} — fakultet adminiga savol\n{profile} — ma'lumotlar va til\n\n/start — bosh menyu\n/support — texnik yordam\n/lang — tilni o'zgartirish\n/cancel — joriy amalni bekor qilish",
   "help.admin": "\n\n<b>Admin:</b>\n/admin — admin panel\n/broadcast — e'lon yuborish (matn, rasm, albom, fayl, video...)\n/scheduled — rejalashtirilgan e'lonlar\n/history — tarix, o'qilganlik, qaytarib olish\n/stats — statistika\n/export — talabalar ro'yxati (CSV)\n<i>Talaba savoliga javob berish uchun savol xabariga reply qiling.</i>",
   "help.super": "\n/addadmin — admin tayinlash (<code>/addadmin 123456789</code>)\n/admins — adminlar ro'yxati\n/removeadmin — adminni olib tashlash",
 
@@ -240,7 +245,12 @@ const uz = {
 };
 
 const ru = {
-  "bot.description": "🎓 UniXabar — бот университетских объявлений.\n\nВажные сообщения больше не теряются в общих чатах: объявления о расписании, экзаменах, мероприятиях и конкурсах приходят именно вашему факультету, направлению и курсу.\n\n✅ Регистрация за 1 минуту\n📢 Только то, что касается вас\n✉️ Вопрос администратору факультета\n🌐 O'zbekcha · Русский · English\n\nНажмите «Start» 👇",
+  "menu.support": "🆘 Техподдержка",
+  "cmd.support": "Техподдержка и администраторы",
+  "footer": "🛠 Техподдержка: {contacts}",
+  "support.write": "✍️ Написать {name}",
+  "support.text": "🆘 <b>Техподдержка</b>\n\n<b>Как работает UniXabar?</b>\nБот рассылает объявления университета по вашему факультету, направлению и курсу. Поэтому важно, чтобы ваши данные были указаны верно.\n\n<b>❓ Частые вопросы</b>\n\n<b>1. Не приходят объявления</b>\n• Проверьте факультет, направление и курс в разделе «{profile}».\n• Убедитесь, что бот не заблокирован и уведомления включены.\n• Пропущенные объявления — «{archive}».\n\n<b>2. Ошибся с факультетом или курсом</b>\n«{profile}» → «✏️ Изменить данные».\n\n<b>3. Как сменить язык</b>\nКоманда /lang или «{profile}» → «🌐 Сменить язык».\n\n<b>4. Вопрос по учёбе</b>\n«{ask}» — вопрос уйдёт администратору факультета, ответ придёт в этот бот.\n\n<b>5. Бот не отвечает</b>\nНажмите /start. Если проблема осталась — напишите администраторам.\n\n<b>👨‍💻 Администраторы</b>\n{contacts}\n\n<i>При обращении опишите проблему, какую кнопку нажимали, и по возможности приложите скриншот — так мы поможем быстрее.</i>",
+  "bot.description": "🎓 UniXabar — бот университетских объявлений.\n\nВажные сообщения больше не теряются в общих чатах: объявления о расписании, экзаменах, мероприятиях и конкурсах приходят именно вашему факультету, направлению и курсу.\n\n✅ Регистрация за 1 минуту\n📢 Только то, что касается вас\n✉️ Вопрос администратору факультета\n🌐 O'zbekcha · Русский · English\n🛠 Техподдержка: {contacts}\n\nНажмите «Start» 👇",
   "bot.short": "Объявления университета по факультету, направлению и курсу. Вопросы — напрямую администратору.",
   "lang.choose": uz["lang.choose"],
   "lang.set": "✅ Язык: Русский",
@@ -289,7 +299,7 @@ const ru = {
   "all_courses": "🎓 Все курсы",
   "aud.all": "📢 Все студенты",
 
-  "help.user": "ℹ️ <b>UniXabar</b> — бот университетских объявлений.\n\n{archive} — последние объявления для вас\n{ask} — вопрос администратору факультета\n{profile} — данные и язык\n\n/start — главное меню\n/lang — сменить язык\n/cancel — отменить текущее действие",
+  "help.user": "ℹ️ <b>UniXabar</b> — бот университетских объявлений.\n\n{archive} — последние объявления для вас\n{ask} — вопрос администратору факультета\n{profile} — данные и язык\n\n/start — главное меню\n/support — техподдержка\n/lang — сменить язык\n/cancel — отменить текущее действие",
   "help.admin": "\n\n<b>Админ:</b>\n/admin — админ-панель\n/broadcast — отправить объявление (текст, фото, альбом, файл, видео...)\n/scheduled — запланированные объявления\n/history — история, прочтения, отзыв\n/stats — статистика\n/export — список студентов (CSV)\n<i>Чтобы ответить студенту, сделайте reply на сообщение с вопросом.</i>",
   "help.super": "\n/addadmin — назначить админа (<code>/addadmin 123456789</code>)\n/admins — список админов\n/removeadmin — снять админа",
 
@@ -473,7 +483,12 @@ const ru = {
 };
 
 const en = {
-  "bot.description": "🎓 UniXabar — the university announcements bot.\n\nImportant news no longer gets lost in group chats: announcements about schedules, exams, events and competitions reach exactly your faculty, program and year.\n\n✅ Sign up in 1 minute\n📢 Only what concerns you\n✉️ Ask your faculty admin\n🌐 O'zbekcha · Русский · English\n\nPress «Start» 👇",
+  "menu.support": "🆘 Support",
+  "cmd.support": "Tech support and administrators",
+  "footer": "🛠 Support: {contacts}",
+  "support.write": "✍️ Message {name}",
+  "support.text": "🆘 <b>Tech support</b>\n\n<b>How does UniXabar work?</b>\nThe bot delivers university announcements based on your faculty, program and year, so it's important that your details are correct.\n\n<b>❓ FAQ</b>\n\n<b>1. I'm not receiving announcements</b>\n• Check your faculty, program and year in «{profile}».\n• Make sure you haven't blocked the bot and notifications are on.\n• Missed announcements are in «{archive}».\n\n<b>2. I chose the wrong faculty or year</b>\n«{profile}» → «✏️ Edit details».\n\n<b>3. Changing the language</b>\nThe /lang command or «{profile}» → «🌐 Change language».\n\n<b>4. I have a question about my studies</b>\n«{ask}» — it goes to your faculty admin and the answer arrives in this bot.\n\n<b>5. The bot doesn't respond</b>\nPress /start. If the problem persists, message the administrators.\n\n<b>👨‍💻 Administrators</b>\n{contacts}\n\n<i>When contacting us, describe the problem, which button you pressed and, if possible, attach a screenshot — this helps us respond faster.</i>",
+  "bot.description": "🎓 UniXabar — the university announcements bot.\n\nImportant news no longer gets lost in group chats: announcements about schedules, exams, events and competitions reach exactly your faculty, program and year.\n\n✅ Sign up in 1 minute\n📢 Only what concerns you\n✉️ Ask your faculty admin\n🌐 O'zbekcha · Русский · English\n🛠 Support: {contacts}\n\nPress «Start» 👇",
   "bot.short": "University announcements by faculty, program and year. Questions go straight to the admins.",
   "lang.choose": uz["lang.choose"],
   "lang.set": "✅ Language: English",
@@ -522,7 +537,7 @@ const en = {
   "all_courses": "🎓 All years",
   "aud.all": "📢 All students",
 
-  "help.user": "ℹ️ <b>UniXabar</b> — university announcements bot.\n\n{archive} — latest announcements for you\n{ask} — question to your faculty admin\n{profile} — your details and language\n\n/start — main menu\n/lang — change language\n/cancel — cancel the current action",
+  "help.user": "ℹ️ <b>UniXabar</b> — university announcements bot.\n\n{archive} — latest announcements for you\n{ask} — question to your faculty admin\n{profile} — your details and language\n\n/start — main menu\n/support — tech support\n/lang — change language\n/cancel — cancel the current action",
   "help.admin": "\n\n<b>Admin:</b>\n/admin — admin panel\n/broadcast — send an announcement (text, photo, album, file, video...)\n/scheduled — scheduled announcements\n/history — history, read receipts, recall\n/stats — statistics\n/export — student list (CSV)\n<i>To answer a student, reply to their question message.</i>",
   "help.super": "\n/addadmin — appoint an admin (<code>/addadmin 123456789</code>)\n/admins — list of admins\n/removeadmin — remove an admin",
 
@@ -727,12 +742,12 @@ export function courseLabel(lang, course) {
 export const MENU_ACTIONS = (() => {
   const map = {};
   for (const l of LANGS) {
-    for (const a of ["archive", "ask", "profile", "help", "admin"]) map[DICT[l][`menu.${a}`]] = a;
+    for (const a of ["archive", "ask", "profile", "help", "admin", "support"]) map[DICT[l][`menu.${a}`]] = a;
   }
   return map;
 })();
 
-const USER_CMDS = ["start", "me", "news", "ask", "lang", "help", "cancel"];
+const USER_CMDS = ["start", "me", "news", "ask", "support", "lang", "help", "cancel"];
 const ADMIN_CMDS = ["admin", "broadcast", "history", "scheduled", "stats", "export"];
 const SUPER_CMDS = ["addadmin", "admins", "removeadmin"];
 
