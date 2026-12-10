@@ -17,8 +17,8 @@ test("migratsiya: v1 bazasi ma'lumotlarni yo'qotmasdan v2 ga ko'tariladi", () =>
   sql.exec("INSERT INTO users (user_id, faculty, specialty) VALUES (5, 'A', 'B')");
   sql.exec("INSERT INTO fsm (user_id, state, data) VALUES (5, 'bc_confirm', '{}')");
   const db = new Db(sql);
-  assert.equal(db.migrate(), 3);
-  assert.equal(db.migrate(), 3); // idempotent
+  assert.equal(db.migrate(), 4);
+  assert.equal(db.migrate(), 4); // idempotent
   const u = db.getUser(5);
   assert.equal(u.faculty, "A");
   assert.equal(u.course, null);
@@ -64,7 +64,7 @@ async function prepareBroadcast(h, admin, path) {
 test("e'lon: barcha talabalar · 2-kurs — faqat mos talabalarga, 'Tanishdim' bilan", async () => {
   const h = makeBot();
   await setupStudents(h);
-  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_1"]);
+  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_1", "bc_topic_muhim"]);
   assert.match(h.api.lastText(SUPER), /Qabul qiluvchilar: <b>2<\/b>/);
 
   await h.cb(SUPER, "bc_send");
@@ -87,7 +87,7 @@ test("e'lon: barcha talabalar · 2-kurs — faqat mos talabalarga, 'Tanishdim' b
 test("e'lon: ovozsiz rejim va 'Tanishdim'ni o'chirish", async () => {
   const h = makeBot();
   await setupStudents(h);
-  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all"]);
+  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all", "bc_topic_muhim"]);
   await h.cb(SUPER, "bc_t_silent");
   await h.cb(SUPER, "bc_t_ack");
   await h.cb(SUPER, "bc_send");
@@ -109,6 +109,7 @@ test("xavfsizlik: fakultet admini soxta tugma bilan hammaga yubora olmaydi", asy
   // O'z fakulteti — ishlaydi
   await h.cb(FAC_ADMIN, "bc_own_fac");
   await h.cb(FAC_ADMIN, "bc_course_all");
+  await h.cb(FAC_ADMIN, "bc_topic_muhim");
   await h.msg(FAC_ADMIN, "Fakultet yig'ilishi");
   await h.cb(FAC_ADMIN, "bc_send");
   await h.runAlarms();
@@ -127,7 +128,7 @@ test("e'lon: bloklagan talaba faol emas deb belgilanadi, 429 da qayta urinadi", 
     }
     return undefined;
   };
-  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all"]);
+  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all", "bc_topic_muhim"]);
   await h.cb(SUPER, "bc_send");
   await h.runAlarms();
   const job = h.bot.db.getJob(1);
@@ -141,7 +142,7 @@ test("e'lon: bloklagan talaba faol emas deb belgilanadi, 429 da qayta urinadi", 
 test("rejalashtirish: vaqti kelganda yuboriladi, bekor qilish mumkin", async () => {
   const h = makeBot();
   await setupStudents(h);
-  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all"]);
+  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all", "bc_topic_muhim"]);
   await h.cb(SUPER, "bc_schedule");
   await h.msg(SUPER, "kechqurun");
   assert.match(h.api.lastText(SUPER), /Formatni tushunmadim/);
@@ -159,7 +160,7 @@ test("rejalashtirish: vaqti kelganda yuboriladi, bekor qilish mumkin", async () 
   assert.equal(h.api.of("copyMessage").length, 3);
 
   // ikkinchi reja — bekor qilinadi
-  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all"]);
+  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all", "bc_topic_muhim"]);
   await h.cb(SUPER, "bc_schedule");
   await h.msg(SUPER, "23:00");
   await h.cb(SUPER, "sc_cancel_2");
@@ -169,7 +170,7 @@ test("rejalashtirish: vaqti kelganda yuboriladi, bekor qilish mumkin", async () 
 test("qaytarib olish: barcha talabalardan o'chiriladi", async () => {
   const h = makeBot();
   await setupStudents(h);
-  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all"]);
+  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all", "bc_topic_muhim"]);
   await h.cb(SUPER, "bc_send");
   await h.runAlarms();
   await h.cb(SUPER, "br_1");
@@ -192,6 +193,7 @@ test("albom: qismlar yig'iladi va copyMessages bilan yuboriladi", async () => {
   await h.msg(SUPER, "/broadcast");
   await h.cb(SUPER, "bc_target_all");
   await h.cb(SUPER, "bc_course_all");
+  await h.cb(SUPER, "bc_topic_muhim");
   await h.msg(SUPER, null, { media_group_id: "g1", photo: [{}] });
   await h.msg(SUPER, null, { media_group_id: "g1", photo: [{}] });
   h.clock.now += 2000;
@@ -230,7 +232,7 @@ test("savol-javob: talaba → fakultet admini → reply → talaba", async () =>
 test("arxiv: keyin ro'yxatdan o'tgan talaba oldingi e'lonni ko'radi", async () => {
   const h = makeBot();
   await setupStudents(h);
-  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all"]);
+  await prepareBroadcast(h, SUPER, ["bc_target_all", "bc_course_all", "bc_topic_muhim"]);
   await h.cb(SUPER, "bc_send");
   await h.runAlarms();
   await h.register(104, 0, 0, 0);
@@ -271,6 +273,7 @@ test("buyruq e'lon sifatida yuborilmaydi va menyu tugmasi holatni tozalaydi", as
   await h.msg(SUPER, "/broadcast");
   await h.cb(SUPER, "bc_target_all");
   await h.cb(SUPER, "bc_course_all");
+  await h.cb(SUPER, "bc_topic_muhim");
   await h.msg(SUPER, "/notacommand");
   assert.match(h.api.lastText(SUPER), /Buyruqlar e'lon sifatida yuborilmaydi/);
   await h.msg(SUPER, MENU.admin);

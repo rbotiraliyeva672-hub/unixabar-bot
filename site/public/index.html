@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UniXabar — universitet e'lonlari boti</title>
+<meta name="description" content="UniXabar — Telegram-bot: universitet e'lonlarini talabaga fakulteti, yo'nalishi, kursi va tanlagan mavzulari bo'yicha yetkazadi.">
+<meta name="theme-color" content="#071A2E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="UniXabar — har bir e'lon o'z egasiga">
+<meta property="og:description" content="Universitet e'lonlari fakultet, yo'nalish, kurs va mavzu bo'yicha. Telegram-bot, 24/7, bepul.">
+<meta property="og:image" content="https://unixabar-uz.cyphora.workers.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="logo-mark.svg">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Layout: to'liq ekran animatsion fon (aurora + setka + uchqunlar) ustida 1120px markaziy ustun */
+  :root {
+    --bg: #071A2E;
+    --bg-2: #0B2A4A;
+    --ink: #EAF2F8;
+    --muted: #9DB3C6;
+    --line: rgba(255, 255, 255, 0.10);
+    --glass: rgba(255, 255, 255, 0.055);
+    --teal: #5EE0CF;
+    --teal-2: #22B5A3;
+    --sky: #4DA8FF;
+    --violet: #8B7CFF;
+    --red: #FF6B7D;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-head: "Space Grotesk", "Inter", "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  h1, h2, h3 { font-family: var(--font-head); margin: 0; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+  p { margin: 0; }
+  .wrap {
+    max-width: 1120px; margin: 0 auto;
+    padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 8px; }
+
+  /* ---------- animatsion fon ---------- */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(1200px 800px at 80% -10%, #0F3A63 0%, transparent 60%), var(--bg); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.55; will-change: transform; }
+  .b1 { width: 560px; height: 560px; left: -140px; top: 8%; background: #1474A8; animation: drift1 22s ease-in-out infinite alternate; }
+  .b2 { width: 640px; height: 640px; right: -200px; top: 30%; background: #0E8F84; animation: drift2 26s ease-in-out infinite alternate; }
+  .b3 { width: 460px; height: 460px; left: 30%; bottom: -180px; background: #4B3FB8; opacity: 0.4; animation: drift3 30s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform: translate(180px, 120px) scale(1.15); } }
+  @keyframes drift2 { to { transform: translate(-160px, -140px) scale(0.9); } }
+  @keyframes drift3 { to { transform: translate(-120px, -160px) scale(1.2); } }
+  .grid {
+    position: absolute; inset: -64px;
+    background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%);
+    animation: gridmove 18s linear infinite;
+  }
+  @keyframes gridmove { to { transform: translate(64px, 64px); } }
+  #sparks { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* ---------- tugmalar ---------- */
+  .btn {
+    --pad: 16px 28px;
+    position: relative; display: inline-flex; align-items: center; gap: 10px; padding: var(--pad);
+    border-radius: 14px; font: 600 16px/1 var(--font-body); border: 0; cursor: pointer; isolation: isolate;
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+  }
+  .btn svg { width: 20px; height: 20px; transition: transform .25s; }
+  .btn:hover svg { transform: translateX(4px); }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    color: #04212A;
+    background: linear-gradient(120deg, var(--teal) 0%, #7CF2E1 45%, var(--sky) 100%);
+    background-size: 200% 100%;
+    box-shadow: 0 10px 30px -8px rgba(94,224,207,.65), inset 0 1px 0 rgba(255,255,255,.5);
+    animation: btnflow 6s ease-in-out infinite;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.65) 50%, transparent 65%);
+    transform: translateX(-120%); transition: transform .7s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -8px rgba(94,224,207,.8), inset 0 1px 0 rgba(255,255,255,.5); }
+  .btn-primary:hover::after { transform: translateX(120%); }
+  @keyframes btnflow { 50% { background-position: 100% 0; } }
+
+  @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  .btn-ghost {
+    color: var(--ink); background: rgba(7,26,46,.7);
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(rgba(9,32,56,.92), rgba(9,32,56,.92)) padding-box,
+      conic-gradient(from var(--angle), var(--teal), var(--violet), var(--sky), var(--teal)) border-box;
+    animation: spin 5s linear infinite;
+  }
+  .btn-ghost:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -10px rgba(139,124,255,.6); }
+  @keyframes spin { to { --angle: 360deg; } }
+
+  /* ---------- navigatsiya ---------- */
+  header.nav { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: rgba(7,26,46,.55); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+  .nav .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 20px/1 var(--font-head); }
+  .brand img { width: 36px; height: 36px; border-radius: 50%; }
+  .brand b { color: var(--teal); }
+  .nav nav { display: flex; gap: 6px; }
+  .nav nav a { color: var(--muted); font-size: 15px; padding: 8px 12px; border-radius: 10px; transition: color .2s, background .2s; }
+  .nav nav a:hover { color: var(--ink); background: var(--glass); }
+  .nav .btn { --pad: 11px 18px; font-size: 14.5px; }
+  @media (max-width: 860px) { .nav nav { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 500;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3EE08F; box-shadow: 0 0 0 0 rgba(62,224,143,.7); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(62,224,143,0); } 100% { box-shadow: 0 0 0 0 rgba(62,224,143,0); } }
+  .hero h1 { font-size: clamp(40px, 6.4vw, 76px); margin: 22px 0 20px; }
+  .grad {
+    background: linear-gradient(100deg, var(--teal), var(--sky) 50%, var(--violet));
+    background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shimmer 5s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 200% center; } }
+  .hero .lead { font-size: 19px; color: var(--muted); max-width: 34em; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+  .mini { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 40px; }
+  .mini div { display: grid; gap: 2px; }
+  .mini b { font: 700 26px/1 var(--font-head); }
+  .mini span { color: var(--muted); font-size: 14px; }
+
+  /* telefon */
+  .hero > * { min-width: 0; }
+  .phone-wrap { position: relative; display: flex; justify-content: center; overflow: visible; }
+  .phone-wrap::before {
+    content: ""; position: absolute; width: min(380px, 100%); aspect-ratio: 1; border-radius: 50%; top: 18%;
+    background: radial-gradient(circle, rgba(94,224,207,.35), transparent 70%); filter: blur(10px);
+  }
+  .phone {
+    position: relative; width: 320px; max-width: 100%; aspect-ratio: 9 / 18.5; border-radius: 44px; padding: 12px;
+    background: linear-gradient(160deg, #1B2C3D, #070D13); box-shadow: 0 40px 90px -20px rgba(0,0,0,.7), 0 0 0 1.5px rgba(255,255,255,.12);
+    animation: float 7s ease-in-out infinite;
+  }
+  @keyframes float { 50% { transform: translateY(-14px) rotate(-1deg); } }
+  .screen { height: 100%; border-radius: 34px; background: #17212B; overflow: hidden; display: flex; flex-direction: column; }
+  .chat-head { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; background: #1E2C3A; }
+  .chat-head img { width: 38px; height: 38px; border-radius: 50%; }
+  .chat-head b { display: block; font-size: 15px; }
+  .chat-head span { font-size: 12px; color: #6FA8DC; }
+  .chat { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; justify-content: flex-end; }
+  .msg {
+    background: #2B5278; border-radius: 16px 16px 16px 4px; padding: 10px 12px; font-size: 13.5px; line-height: 1.45;
+    animation: msgin .7s cubic-bezier(.2,.8,.2,1) .4s both;
+  }
+  .msg small { display: block; color: #9CC3E6; font-size: 11.5px; margin-bottom: 3px; font-weight: 600; }
+  .msg .ack {
+    margin-top: 8px; text-align: center; padding: 7px; border-radius: 9px; font-weight: 600; font-size: 12.5px;
+    background: #1F9D57; color: #fff;
+  }
+  .m2 { animation-delay: 1.3s; }
+  .m3 { animation-delay: 2.2s; }
+  @keyframes msgin { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+  .msg .ack { animation: ackpulse 2.4s ease-in-out 2s infinite; }
+  @keyframes ackpulse { 50% { box-shadow: 0 0 0 6px rgba(31,157,87,.25); } }
+  .muted-msg { background: #24313E; color: #6F8496; text-decoration: line-through; }
+
+  /* ---------- bo'limlar ---------- */
+  section.s { padding: 88px 0 24px; scroll-margin-top: 80px; }
+  .eyebrow { color: var(--teal); font: 600 13px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
+  .s h2 { font-size: clamp(30px, 4vw, 46px); margin: 14px 0 14px; max-width: 20em; }
+  .s .sub { color: var(--muted); font-size: 18px; max-width: 40em; }
+
+  .cards { display: grid; gap: 18px; margin-top: 40px; }
+  .c3 { grid-template-columns: repeat(3, 1fr); }
+  .c4 { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    position: relative; padding: 26px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line);
+    backdrop-filter: blur(10px); transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s, background .35s; overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .35s;
+    background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), rgba(94,224,207,.14), transparent 45%);
+  }
+  .card:hover { transform: translateY(-6px); border-color: rgba(94,224,207,.4); }
+  .card:hover::before { opacity: 1; }
+  .card h3 { font-size: 21px; margin: 18px 0 8px; }
+  .card p { color: var(--muted); font-size: 15.5px; }
+  .ico {
+    width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(140deg, rgba(94,224,207,.22), rgba(77,168,255,.12)); border: 1px solid rgba(94,224,207,.3);
+  }
+  .ico svg { width: 26px; height: 26px; stroke: var(--teal); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .stat b { display: block; font: 700 clamp(40px, 5vw, 56px)/1 var(--font-head); background: linear-gradient(100deg, var(--red), #FFB36B); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat p { margin-top: 12px; }
+  .source { color: var(--muted); font-size: 13px; margin-top: 18px; }
+
+  .steps { counter-reset: st; }
+  .step .num { font: 700 15px/1 var(--font-head); color: var(--bg); background: var(--teal); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; }
+
+  .topics { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+  .chip {
+    display: flex; align-items: center; gap: 12px; padding: 16px 22px; border-radius: 16px;
+    background: var(--glass); border: 1px solid var(--line); font-weight: 600; font-size: 17px;
+    transition: transform .3s, border-color .3s, box-shadow .3s; cursor: default;
+  }
+  .chip:hover { transform: translateY(-4px) rotate(-1deg); border-color: rgba(94,224,207,.5); box-shadow: 0 14px 34px -14px rgba(94,224,207,.6); }
+  .chip .e { font-size: 24px; }
+  .chip small { display: block; color: var(--muted); font-weight: 400; font-size: 13.5px; }
+  .chip.lock { border-color: rgba(255,107,125,.45); background: rgba(255,107,125,.08); }
+  .chip.lock .tag { font-size: 11px; font-weight: 700; color: var(--red); letter-spacing: .06em; text-transform: uppercase; }
+
+  .tech { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; }
+  .tech .card { text-align: left; }
+  .tech b { font: 700 34px/1 var(--font-head); color: var(--teal); }
+  .tech p { margin-top: 8px; }
+
+  .final {
+    margin: 100px 0 40px; padding: 64px 32px; border-radius: 32px; text-align: center; position: relative; overflow: hidden;
+    background: linear-gradient(140deg, rgba(20,116,168,.45), rgba(14,143,132,.35) 50%, rgba(75,63,184,.35));
+    border: 1px solid rgba(255,255,255,.14);
+  }
+  .final::before {
+    content: ""; position: absolute; inset: -50%; z-index: -1;
+    background: conic-gradient(from 0deg, transparent, rgba(94,224,207,.25), transparent 30%);
+    animation: rotate 12s linear infinite;
+  }
+  @keyframes rotate { to { transform: rotate(360deg); } }
+  .final h2 { font-size: clamp(32px, 5vw, 54px); }
+  .final p { color: var(--ink); opacity: .85; font-size: 18px; margin: 16px auto 32px; max-width: 32em; }
+  .final .cta-row { justify-content: center; }
+  .support { margin-top: 28px; color: var(--muted); font-size: 15px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; }
+  .support a { color: var(--ink); padding: 6px 12px; border-radius: 10px; background: rgba(255,255,255,.08); border: 1px solid var(--line); transition: background .2s; }
+  .support a:hover { background: rgba(94,224,207,.2); }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 calc(28px + env(safe-area-inset-bottom, 0px)); color: var(--muted); font-size: 14px; }
+  footer .row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer a:hover { color: var(--ink); }
+
+  /* paydo bo'lish (JS faqat qo'shimcha; JS'siz hammasi ko'rinadi) */
+  .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; padding-top: 48px; }
+    .phone { width: 260px; }
+    .c3, .c4, .tech { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .c3, .c4, .tech { grid-template-columns: 1fr; }
+    .hero h1 { margin-top: 18px; }
+    .btn { width: 100%; justify-content: center; }
+    .nav .btn { width: auto; }
+    .final { padding: 48px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .msg { opacity: 1; transform: none; }
+    .js .reveal { opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="grid"></div>
+  <canvas id="sparks"></canvas>
+</div>
+
+<header class="nav">
+  <div class="wrap row">
+    <a class="brand" href="#"><img src="logo-mark.svg" alt=""><span>Uni<b>X</b>abar</span></a>
+    <nav aria-label="Bo'limlar">
+      <a href="#muammo">Muammo</a>
+      <a href="#qanday">Qanday ishlaydi</a>
+      <a href="#mavzular">Mavzular</a>
+      <a href="#adminlar">Adminlar uchun</a>
+    </nav>
+    <a class="btn btn-primary" href="https://t.me/UniXabar_bot" target="_blank" rel="noopener">Botni ochish</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <span class="pill"><span class="dot"></span>Telegram-bot · 24/7 ishlaydi · bepul</span>
+      <h1>Har bir e'lon —<br><span class="grad">o'z egasiga</span></h1>
+      <p class="lead">UniXabar universitet e'lonlarini talabaga uning fakulteti, yo'nalishi, kursi va tanlagan mavzulari bo'yicha yetkazadi. Umumiy guruhlardagi shovqin yo'q — faqat sizga tegishli xabarlar.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://t.me/UniXabar_bot" target="_blank" rel="noopener">
+          Telegramda ochish
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#qanday">Qanday ishlaydi?</a>
+      </div>
+      <div class="mini">
+        <div><b>1 daqiqa</b><span>ro'yxatdan o'tish</span></div>
+        <div><b>5 mavzu</b><span>o'zingiz tanlaysiz</span></div>
+        <div><b>3 til</b><span>o'zbek · rus · ingliz</span></div>
+      </div>
+    </div>
+
+    <div class="phone-wrap" aria-hidden="true">
+      <div class="phone">
+        <div class="screen">
+          <div class="chat-head"><img src="logo-mark.svg" alt=""><div><b>UniXabar</b><span>bot</span></div></div>
+          <div class="chat">
+            <div class="msg muted-msg m1"><small>Boshqa fakultet</small>Kimyo laboratoriyasi jadvali…</div>
+            <div class="msg m2"><small>📌 Muhim · 2-kurs</small>Matematik tahlil imtihoni 12-dekabr, 09:00 ga ko'chirildi. 214-xona.<div class="ack">✅ Tanishdim</div></div>
+            <div class="msg m3"><small>🏆 Tanlovlar va «Zakovat»</small>Fakultetlararo «Zakovat» o'yini — 15-dekabr, 15:00, faollar zali.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MUAMMO -->
+  <section class="s" id="muammo">
+    <div class="reveal">
+      <span class="eyebrow">Muammo</span>
+      <h2>Muhim e'lon yuzlab xabarlar ostida qoladi</h2>
+      <p class="sub">E'lonlar o'nlab guruh, kanal va sardorlar orqali tarqaladi. Hammaga bir xil yuboriladi, kim o'qigani noma'lum, talaba esa tanlov va muddatlarni o'tkazib yuboradi.</p>
+    </div>
+    <div class="cards c3">
+      <div class="card stat reveal"><b>15 / 26</b><p>talaba so'nggi oyda muhim e'lonni kech bilgan yoki o'tkazib yuborgan</p></div>
+      <div class="card stat reveal"><b>19 / 26</b><p>talaba keraksiz xabarlarni ajratib olish noqulay ekanini aytgan</p></div>
+      <div class="card stat reveal"><b>4–6+</b><p>guruh va kanal — talaba kuzatishga majbur bo'lgan joylar soni</p></div>
+    </div>
+    <p class="source">Manba: Chirchiq davlat pedagogika universiteti talabalari o'rtasida o'tkazilgan so'rovnoma (n = 26) va 7 ta intervyu, noyabr 2026.</p>
+  </section>
+
+  <!-- QANDAY ISHLAYDI -->
+  <section class="s" id="qanday">
+    <div class="reveal">
+      <span class="eyebrow">Qanday ishlaydi</span>
+      <h2>Uch qadam — va faqat o'zingizga tegishli e'lonlar</h2>
+    </div>
+    <div class="cards c3 steps">
+      <div class="card step reveal">
+        <span class="num">1</span>
+        <h3>Ro'yxatdan o'ting</h3>
+        <p>Botni oching, tilni, fakultet, yo'nalish va kursingizni tugmalar bilan tanlang. Bir daqiqadan kam vaqt.</p>
+      </div>
+      <div class="card step reveal">
+        <span class="num">2</span>
+        <h3>Mavzularni tanlang</h3>
+        <p>Imtihonlar, tanlovlar, tadbirlar, stipendiyalar — keraksizini o'chiring. Muhim e'lonlar baribir keladi.</p>
+      </div>
+      <div class="card step reveal">
+        <span class="num">3</span>
+        <h3>E'lonlarni oling</h3>
+        <p>Faqat sizga tegishli xabarlar keladi. «Tanishdim» tugmasi, so'nggi e'lonlar arxivi va adminga savol berish imkoniyati bor.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAVZULAR -->
+  <section class="s" id="mavzular">
+    <div class="reveal">
+      <span class="eyebrow">Yangi · Bildirishnoma mavzulari</span>
+      <h2>O'zingizga kerakli mavzularni tanlang</h2>
+      <p class="sub">Har bir e'lonning mavzusi bor. Talaba o'chirgan mavzudagi e'lonlar unga kelmaydi — sozlamalar «Profil» bo'limida bir bosishda o'zgaradi.</p>
+    </div>
+    <div class="topics reveal">
+      <div class="chip lock"><span class="e">📌</span><div>Muhim e'lonlar<small><span class="tag">hammaga</span></small></div></div>
+      <div class="chip"><span class="e">📚</span><div>Dars jadvali va imtihonlar<small>Jadval o'zgarishi, imtihon vaqti</small></div></div>
+      <div class="chip"><span class="e">🏆</span><div>Tanlovlar va «Zakovat»<small>Olimpiada, intellektual o'yinlar</small></div></div>
+      <div class="chip"><span class="e">🎉</span><div>Tadbirlar va konferensiyalar<small>Uchrashuvlar, klublar, seminarlar</small></div></div>
+      <div class="chip"><span class="e">🎓</span><div>Stipendiya va grantlar<small>Muddatlar va hujjatlar</small></div></div>
+    </div>
+  </section>
+
+  <!-- ADMINLAR -->
+  <section class="s" id="adminlar">
+    <div class="reveal">
+      <span class="eyebrow">Dekanat va adminlar uchun</span>
+      <h2>E'lon yuborish, nazorat va tahlil — bitta panelda</h2>
+    </div>
+    <div class="cards c4">
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></div><h3>Aniq auditoriya</h3><p>Hammaga, fakultetga, yo'nalishga, kursga va mavzuga — bir necha bosishda.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Rejalashtirish</h3><p>E'lonni Toshkent vaqti bilan oldindan belgilab qo'ying — bot o'zi yuboradi.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Kim o'qidi</h3><p>«Tanishdim» tugmasi orqali o'qilganlik foizi va yetib borganlar soni.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><h3>Qaytarib olish</h3><p>Xato e'lonni 48 soat ichida barcha talabalar chatidan o'chirish.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg></div><h3>Savol-javob</h3><p>Talaba savoli fakultet adminiga keladi, javob to'g'ridan-to'g'ri talabaga.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></svg></div><h3>Statistika va CSV</h3><p>Fakultet, kurs va mavzular bo'yicha raqamlar, talabalar ro'yxati Excel uchun.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-3.5 7-9V5l-7-3-7 3v7c0 5.5 7 9 7 9z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Rollar va himoya</h3><p>Fakultet admini faqat o'z fakultetiga yoza oladi — huquqlar serverda tekshiriladi.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><h3>Uch til</h3><p>O'zbekcha, ruscha va inglizcha — har bir foydalanuvchi o'z tilida.</p></div>
+    </div>
+  </section>
+
+  <!-- TEXNOLOGIYA -->
+  <section class="s">
+    <div class="reveal">
+      <span class="eyebrow">Ishonchli asos</span>
+      <h2>Server kerak emas, to'xtamaydi</h2>
+    </div>
+    <div class="tech">
+      <div class="card reveal"><b>24/7</b><p>Cloudflare bulutida uzluksiz ishlaydi</p></div>
+      <div class="card reveal"><b>≈40 s</b><p>1 000 talabaga ommaviy yuborish vaqti</p></div>
+      <div class="card reveal"><b>39</b><p>avtomatik test har bir yangilanishdan oldin</p></div>
+      <div class="card reveal"><b>Ochiq</b><p>kod GitHub'da — <a href="https://github.com/rbotiraliyeva672-hub/unixabar-bot" target="_blank" rel="noopener" style="color:var(--teal)">ko'rish</a></p></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="final reveal">
+    <h2>Bugunoq sinab ko'ring</h2>
+    <p>Botni oching, bir daqiqada ro'yxatdan o'ting va faqat o'zingizga kerakli e'lonlarni oling.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://t.me/UniXabar_bot" target="_blank" rel="noopener">
+        @UniXabar_bot ni ochish
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="support">Texnik yordam:
+      <a href="https://t.me/btrlvxlll12" target="_blank" rel="noopener">@btrlvxlll12</a>
+      <a href="https://t.me/whiiyh" target="_blank" rel="noopener">@whiiyh</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span>© 2026 UniXabar · CHDPU jamoasi, Chirchiq</span>
+    <a href="https://github.com/rbotiraliyeva672-hub/unixabar-bot" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
+
+<script>
+  document.documentElement.classList.add("js");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Bo'limlar paydo bo'lishi
+  const items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduce) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          e.target.style.transitionDelay = (i % 4) * 80 + "ms";
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    items.forEach((el) => io.observe(el));
+  } else {
+    items.forEach((el) => el.classList.add("in"));
+  }
+
+  // Kartalarda sichqoncha ortidan yorug'lik
+  document.querySelectorAll(".card").forEach((card) => {
+    card.addEventListener("pointermove", (ev) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", ev.clientX - r.left + "px");
+      card.style.setProperty("--my", ev.clientY - r.top + "px");
+    });
+  });
+
+  // Fondagi uchqunlar
+  const cv = document.getElementById("sparks");
+  const ctx = cv.getContext("2d");
+  let W = 0, H = 0, dots = [];
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  function resize() {
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const n = Math.round(Math.min(70, (W * H) / 22000));
+    dots = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25, r: Math.random() * 1.6 + 0.4,
+    }));
+  }
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    for (const d of dots) {
+      d.x += d.vx; d.y += d.vy;
+      if (d.x < 0 || d.x > W) d.vx *= -1;
+      if (d.y < 0 || d.y > H) d.vy *= -1;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(94,224,207,0.55)"; ctx.fill();
+    }
+    for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) {
+      const a = dots[i], b = dots[j], dx = a.x - b.x, dy = a.y - b.y, dist = dx * dx + dy * dy;
+      if (dist < 13000) {
+        ctx.strokeStyle = `rgba(94,224,207,${0.12 * (1 - dist / 13000)})`;
+        ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  resize(); frame();
+  addEventListener("resize", resize);
+</script>
+</body>
+</html>

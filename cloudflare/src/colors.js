@@ -18,6 +18,8 @@ const EXACT = {
   adm_role_faculty: "primary", lang_ru: "primary",
   // bekor qilish
   bc_cancel: "danger", adm_cancel: "danger", lang_en: "danger",
+  // mavzular: muhim — qizil, tayyor — yashil
+  tp_done: "success", set_topics: "success", tp_t_muhim: "danger", bc_topic_muhim: "danger",
 };
 
 const PREFIX = [

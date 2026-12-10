@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://t.me/UniXabar_bot">🤖 @UniXabar_bot</a> ·
+  <a href="https://unixabar-uz.cyphora.workers.dev">🌐 Sayt</a> ·
   <a href="https://unixabar.cyphora.workers.dev/health">🟢 Holat</a>
 </p>
 
@@ -25,12 +26,13 @@ hammaga bir xil yuboriladi va kim o'qiganini hech kim bilmaydi.
 
 **Talabalar uchun**
 - 3 qadamda ro'yxatdan o'tish: fakultet → yo'nalish → kurs
+- Bildirishnoma mavzulari: Muhim (hammaga), dars jadvali va imtihonlar, tanlovlar va «Zakovat», tadbirlar, stipendiya — keraksizini o'chirish mumkin
 - Faqat o'ziga tegishli e'lonlar; «So'nggi e'lonlar» arxivi (30 kun)
 - Fakultet adminiga savol yuborish, javob botga keladi
 - 3 til: O'zbekcha · Русский · English
 
 **Adminlar uchun** (`/admin`)
-- Auditoriya: hamma / fakultet / yo'nalish + kurs filtri; matn, rasm, albom, fayl, video
+- Auditoriya: hamma / fakultet / yo'nalish + kurs va mavzu filtri; matn, rasm, albom, fayl, video
 - Yuborishdan oldin ko'rib chiqish, ovozsiz rejim, «Tanishdim» tugmasi
 - Rejalashtirish (Toshkent vaqti), tarix, o'qilganlik foizi
 - Xato e'lonni 48 soat ichida barcha talabalardan o'chirish
@@ -47,13 +49,14 @@ Telegram ──webhook──▶ Cloudflare Worker ──▶ Durable Object (SQLi
 - **Cloudflare Workers + Durable Objects** — server kerak emas, bepul tarifda 24/7 ishlaydi
 - Ommaviy yuborish fon rejimida, Telegram limitlariga mos (≈25 xabar/s, 429 da kutish)
 - Versiyalangan DB migratsiyalari, takroriy update'lardan himoya, webhook maxfiy kaliti
-- **36 avtomatik test** (Node `node:test` + `node:sqlite`, tashqi bog'liqliksiz)
+- **39 avtomatik test** (Node `node:test` + `node:sqlite`, tashqi bog'liqliksiz)
 
 ## Loyiha tuzilmasi
 
 | Papka | Tavsif |
 |---|---|
 | [`cloudflare/`](cloudflare/) | Ishlab turgan bot (JavaScript): `src/bot.js`, `src/db.js`, `src/i18n.js`, testlar |
+| [`site/`](site/) | O'zbek tilidagi sayt (Cloudflare Workers Static Assets): `cd site && npx wrangler deploy` |
 | [`video/`](video/) | 45 soniyalik promo-video (Remotion) va original musiqa generatori |
 | [`branding/`](branding/) | Logotip (SVG/PNG) |
 | [`unix.py`](unix.py), [`deploy/`](deploy/) | Dastlabki Python (aiogram) versiyasi va VPS uchun skriptlar |

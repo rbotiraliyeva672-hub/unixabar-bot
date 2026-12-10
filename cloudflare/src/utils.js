@@ -1,5 +1,5 @@
 // Sof funksiyalar: formatlash, auditoriya, vaqt, CSV. Tashqi bog'liqliklarsiz — testlash oson.
-import { TZ_OFFSET_MIN, MAX_SCHEDULE_DAYS } from "./config.js";
+import { TZ_OFFSET_MIN, MAX_SCHEDULE_DAYS, MANDATORY_TOPIC, TOPIC_ICONS } from "./config.js";
 import { t, courseLabel } from "./i18n.js";
 
 export const esc = (s) =>
@@ -38,6 +38,7 @@ export function describeAudience(a, lang = "uz") {
   else if (a.type === "faculty") s = `🏛 ${a.faculty}`;
   else s = `🎯 ${a.faculty} — ${a.specialty}`;
   if (a.course) s += ` · ${courseLabel(lang, a.course)}`;
+  if (a.topic) s += ` · ${topicLabel(lang, a.topic)}`;
   return s;
 }
 
@@ -57,11 +58,17 @@ export function audienceWhere(a) {
     parts.push("course = ?");
     args.push(a.course);
   }
+  // Mavzu: obunani o'chirganlar chiqarib tashlanadi; "muhim" — hammaga
+  if (a.topic && a.topic !== MANDATORY_TOPIC) {
+    parts.push("user_id NOT IN (SELECT user_id FROM topic_mutes WHERE topic = ?)");
+    args.push(a.topic);
+  }
   return { clause: parts.join(" AND "), args };
 }
 
 /** Talaba shu auditoriyaga kiradimi (arxiv uchun). */
-export function audienceMatches(a, user) {
+export function audienceMatches(a, user, muted = []) {
+  if (a.topic && a.topic !== MANDATORY_TOPIC && muted.includes(a.topic)) return false;
   if (a.type === "faculty" && user.faculty !== a.faculty) return false;
   if (a.type === "specialty" && (user.faculty !== a.faculty || user.specialty !== a.specialty)) return false;
   if (!["all", "faculty", "specialty"].includes(a.type)) return false;
@@ -78,6 +85,8 @@ export function canTarget(admin, a) {
   }
   return false;
 }
+
+export const topicLabel = (lang, topic) => `${TOPIC_ICONS[topic] ?? "•"} ${t(lang, `topic.${topic}`)}`;
 
 // ----------------------------- vaqt (Toshkent) ----------------------------
 

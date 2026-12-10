@@ -7,6 +7,21 @@ export const DEFAULT_LANG = "uz";
 export const LANG_NAMES = { uz: "🇺🇿 O'zbekcha", ru: "🇷🇺 Русский", en: "🇬🇧 English" };
 
 const uz = {
+  "topic.muhim": "Muhim e'lonlar",
+  "topic.study": "Dars jadvali va imtihonlar",
+  "topic.contests": "Tanlovlar va «Zakovat»",
+  "topic.events": "Tadbirlar va konferensiyalar",
+  "topic.grants": "Stipendiya va grantlar",
+  "topics.prompt": "🔔 <b>Qaysi mavzulardagi e'lonlarni olishni xohlaysiz?</b>\n\nKeraksiz mavzuni bosib o'chiring — bunday e'lonlar sizga kelmaydi. «Muhim e'lonlar» hammaga yuboriladi.\n<i>Keyin «Profil» bo'limida o'zgartirish mumkin.</i>",
+  "topics.done": "✅ Tayyor",
+  "topics.locked": "Muhim e'lonlar barcha talabalarga yuboriladi — ularni o'chirib bo'lmaydi.",
+  "topics.saved": "✅ Mavzular saqlandi.",
+  "btn.topics": "🔔 Mavzular",
+  "p.topics": "🔔 <b>Mavzular:</b> {v}",
+  "p.topics_all": "hammasi",
+  "bc.choose_topic": "{aud}\n\nE'lon <b>mavzusini</b> tanlang:\n<i>«Muhim» — hammaga keladi; boshqa mavzular faqat ularni o'chirmagan talabalarga.</i>",
+  "stats.by_topic": "<b>Mavzular bo'yicha obunachilar:</b>",
+  "cmd.topics": "Bildirishnoma mavzulari",
   "menu.support": "🆘 Texnik yordam",
   "cmd.support": "Texnik yordam va administratorlar",
   "footer": "🛠 Texnik yordam: {contacts}",
@@ -61,7 +76,7 @@ const uz = {
   "all_courses": "🎓 Barcha kurslar",
   "aud.all": "📢 Barcha talabalar",
 
-  "help.user": "ℹ️ <b>UniXabar</b> — universitet e'lonlari boti.\n\n{archive} — sizga tegishli oxirgi e'lonlar\n{ask} — fakultet adminiga savol\n{profile} — ma'lumotlar va til\n\n/start — bosh menyu\n/support — texnik yordam\n/lang — tilni o'zgartirish\n/cancel — joriy amalni bekor qilish",
+  "help.user": "ℹ️ <b>UniXabar</b> — universitet e'lonlari boti.\n\n{archive} — sizga tegishli oxirgi e'lonlar\n{ask} — fakultet adminiga savol\n{profile} — ma'lumotlar va til\n\n/start — bosh menyu\n/support — texnik yordam\n/topics — bildirishnoma mavzulari\n/lang — tilni o'zgartirish\n/cancel — joriy amalni bekor qilish",
   "help.admin": "\n\n<b>Admin:</b>\n/admin — admin panel\n/broadcast — e'lon yuborish (matn, rasm, albom, fayl, video...)\n/scheduled — rejalashtirilgan e'lonlar\n/history — tarix, o'qilganlik, qaytarib olish\n/stats — statistika\n/export — talabalar ro'yxati (CSV)\n<i>Talaba savoliga javob berish uchun savol xabariga reply qiling.</i>",
   "help.super": "\n/addadmin — admin tayinlash (<code>/addadmin 123456789</code>)\n/admins — adminlar ro'yxati\n/removeadmin — adminni olib tashlash",
 
@@ -245,6 +260,21 @@ const uz = {
 };
 
 const ru = {
+  "topic.muhim": "Важные объявления",
+  "topic.study": "Расписание и экзамены",
+  "topic.contests": "Конкурсы и «Заковат»",
+  "topic.events": "Мероприятия и конференции",
+  "topic.grants": "Стипендии и гранты",
+  "topics.prompt": "🔔 <b>Какие объявления вы хотите получать?</b>\n\nНажмите на ненужную тему, чтобы выключить её — такие объявления к вам не придут. «Важные объявления» получают все.\n<i>Изменить можно позже в разделе «Профиль».</i>",
+  "topics.done": "✅ Готово",
+  "topics.locked": "Важные объявления получают все студенты — их нельзя выключить.",
+  "topics.saved": "✅ Темы сохранены.",
+  "btn.topics": "🔔 Темы уведомлений",
+  "p.topics": "🔔 <b>Темы:</b> {v}",
+  "p.topics_all": "все",
+  "bc.choose_topic": "{aud}\n\nВыберите <b>тему</b> объявления:\n<i>«Важные» получают все; остальные темы — только те, кто их не выключил.</i>",
+  "stats.by_topic": "<b>Подписчики по темам:</b>",
+  "cmd.topics": "Темы уведомлений",
   "menu.support": "🆘 Техподдержка",
   "cmd.support": "Техподдержка и администраторы",
   "footer": "🛠 Техподдержка: {contacts}",
@@ -299,7 +329,7 @@ const ru = {
   "all_courses": "🎓 Все курсы",
   "aud.all": "📢 Все студенты",
 
-  "help.user": "ℹ️ <b>UniXabar</b> — бот университетских объявлений.\n\n{archive} — последние объявления для вас\n{ask} — вопрос администратору факультета\n{profile} — данные и язык\n\n/start — главное меню\n/support — техподдержка\n/lang — сменить язык\n/cancel — отменить текущее действие",
+  "help.user": "ℹ️ <b>UniXabar</b> — бот университетских объявлений.\n\n{archive} — последние объявления для вас\n{ask} — вопрос администратору факультета\n{profile} — данные и язык\n\n/start — главное меню\n/support — техподдержка\n/topics — темы уведомлений\n/lang — сменить язык\n/cancel — отменить текущее действие",
   "help.admin": "\n\n<b>Админ:</b>\n/admin — админ-панель\n/broadcast — отправить объявление (текст, фото, альбом, файл, видео...)\n/scheduled — запланированные объявления\n/history — история, прочтения, отзыв\n/stats — статистика\n/export — список студентов (CSV)\n<i>Чтобы ответить студенту, сделайте reply на сообщение с вопросом.</i>",
   "help.super": "\n/addadmin — назначить админа (<code>/addadmin 123456789</code>)\n/admins — список админов\n/removeadmin — снять админа",
 
@@ -483,6 +513,21 @@ const ru = {
 };
 
 const en = {
+  "topic.muhim": "Important notices",
+  "topic.study": "Schedule & exams",
+  "topic.contests": "Contests & Zakovat",
+  "topic.events": "Events & conferences",
+  "topic.grants": "Scholarships & grants",
+  "topics.prompt": "🔔 <b>Which announcements do you want to receive?</b>\n\nTap a topic to turn it off — those announcements won't reach you. «Important notices» go to everyone.\n<i>You can change this later in «Profile».</i>",
+  "topics.done": "✅ Done",
+  "topics.locked": "Important notices go to all students — they can't be turned off.",
+  "topics.saved": "✅ Topics saved.",
+  "btn.topics": "🔔 Notification topics",
+  "p.topics": "🔔 <b>Topics:</b> {v}",
+  "p.topics_all": "all",
+  "bc.choose_topic": "{aud}\n\nChoose the announcement <b>topic</b>:\n<i>«Important» goes to everyone; other topics only to students who kept them on.</i>",
+  "stats.by_topic": "<b>Subscribers by topic:</b>",
+  "cmd.topics": "Notification topics",
   "menu.support": "🆘 Support",
   "cmd.support": "Tech support and administrators",
   "footer": "🛠 Support: {contacts}",
@@ -537,7 +582,7 @@ const en = {
   "all_courses": "🎓 All years",
   "aud.all": "📢 All students",
 
-  "help.user": "ℹ️ <b>UniXabar</b> — university announcements bot.\n\n{archive} — latest announcements for you\n{ask} — question to your faculty admin\n{profile} — your details and language\n\n/start — main menu\n/support — tech support\n/lang — change language\n/cancel — cancel the current action",
+  "help.user": "ℹ️ <b>UniXabar</b> — university announcements bot.\n\n{archive} — latest announcements for you\n{ask} — question to your faculty admin\n{profile} — your details and language\n\n/start — main menu\n/support — tech support\n/topics — notification topics\n/lang — change language\n/cancel — cancel the current action",
   "help.admin": "\n\n<b>Admin:</b>\n/admin — admin panel\n/broadcast — send an announcement (text, photo, album, file, video...)\n/scheduled — scheduled announcements\n/history — history, read receipts, recall\n/stats — statistics\n/export — student list (CSV)\n<i>To answer a student, reply to their question message.</i>",
   "help.super": "\n/addadmin — appoint an admin (<code>/addadmin 123456789</code>)\n/admins — list of admins\n/removeadmin — remove an admin",
 
@@ -747,7 +792,7 @@ export const MENU_ACTIONS = (() => {
   return map;
 })();
 
-const USER_CMDS = ["start", "me", "news", "ask", "support", "lang", "help", "cancel"];
+const USER_CMDS = ["start", "me", "news", "topics", "ask", "support", "lang", "help", "cancel"];
 const ADMIN_CMDS = ["admin", "broadcast", "history", "scheduled", "stats", "export"];
 const SUPER_CMDS = ["addadmin", "admins", "removeadmin"];
 

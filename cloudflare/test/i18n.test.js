@@ -51,6 +51,7 @@ test("rus tilida ro'yxatdan o'tish: matnlar, menyu va kurs nomlari ruscha", asyn
   const courseKb = h.api.of("editMessageText").at(-1).reply_markup.inline_keyboard.flat().map((b) => b.text);
   assert.ok(courseKb.includes("2 курс"));
   await h.cb(201, "reg_course_1");
+  await h.cb(201, "tp_done");
   assert.equal(h.bot.db.getUser(201).course, "2-kurs", "bazada kanonik qiymat saqlanadi");
   const menu = h.api.to(201).at(-1).reply_markup.keyboard.flat().map((b) => b.text);
   assert.ok(menu.includes(t("ru", "menu.archive")));
@@ -67,6 +68,7 @@ test("'Tanishdim' tugmasi har bir talabaga o'z tilida", async () => {
   await h.msg(SUPER, "/broadcast");
   await h.cb(SUPER, "bc_target_all");
   await h.cb(SUPER, "bc_course_all");
+  await h.cb(SUPER, "bc_topic_muhim");
   await h.msg(SUPER, "Hello");
   await h.cb(SUPER, "bc_send");
   await h.runAlarms();

@@ -75,3 +75,9 @@ export const ALLOWED_UPDATES = ["message", "callback_query", "my_chat_member"];
 
 // Texnik yordam — har bir xabar ostida va /support bo'limida ko'rsatiladi
 export const SUPPORT_USERNAMES = ["btrlvxlll12", "whiiyh"];
+
+// Bildirishnoma mavzulari. "muhim" — majburiy: undan obunani o'chirib bo'lmaydi.
+// Yangi mavzuni faqat ro'yxat OXIRIGA qo'shing (kalitlar tugmalarda ishlatiladi).
+export const TOPICS = ["muhim", "study", "contests", "events", "grants"];
+export const MANDATORY_TOPIC = "muhim";
+export const TOPIC_ICONS = { muhim: "📌", study: "📚", contests: "🏆", events: "🎉", grants: "🎓" };

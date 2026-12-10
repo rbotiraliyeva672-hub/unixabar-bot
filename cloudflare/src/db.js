@@ -57,6 +57,11 @@ const MIGRATIONS = [
   [
     `CREATE TABLE IF NOT EXISTS prefs (user_id INTEGER PRIMARY KEY, lang TEXT)`,
   ],
+  // v4 — bildirishnoma mavzulari: e'lon mavzusi va talabaning o'chirgan mavzulari
+  [
+    `ALTER TABLE broadcasts ADD COLUMN aud_topic TEXT`,
+    `CREATE TABLE IF NOT EXISTS topic_mutes (user_id INTEGER, topic TEXT, PRIMARY KEY (user_id, topic))`,
+  ],
 ];
 
 export class Db {
@@ -146,6 +151,27 @@ export class Db {
     return Object.fromEntries(rows.map((r) => [r.user_id, r.lang]));
   }
 
+  // ----------------------------- mavzular -----------------------------------
+
+  mutedTopics(userId) {
+    return this.q("SELECT topic FROM topic_mutes WHERE user_id = ?", userId).map((r) => r.topic);
+  }
+
+  setTopicMuted(userId, topic, muted) {
+    if (muted) this.q("INSERT OR IGNORE INTO topic_mutes (user_id, topic) VALUES (?, ?)", userId, topic);
+    else this.q("DELETE FROM topic_mutes WHERE user_id = ? AND topic = ?", userId, topic);
+  }
+
+  /** {topic: o'chirganlar soni} — faol talabalar orasida. */
+  topicMuteCounts(faculty = null) {
+    const rows = faculty
+      ? this.q(`SELECT m.topic, COUNT(*) AS n FROM topic_mutes m JOIN users u ON u.user_id = m.user_id
+                WHERE u.is_active = 1 AND u.faculty = ? GROUP BY m.topic`, faculty)
+      : this.q(`SELECT m.topic, COUNT(*) AS n FROM topic_mutes m JOIN users u ON u.user_id = m.user_id
+                WHERE u.is_active = 1 GROUP BY m.topic`);
+    return Object.fromEntries(rows.map((r) => [r.topic, r.n]));
+  }
+
   // ----------------------------- talabalar ----------------------------------
 
   getUser(userId) {
@@ -231,10 +257,10 @@ export class Db {
 
   createJob({ adminId, audience, target, srcChatId, srcMessageIds, silent, ack, scheduledAt, status, now }) {
     this.q(`INSERT INTO broadcasts (admin_id, target, total, status, src_chat_id, src_message_ids,
-              aud_type, aud_faculty, aud_specialty, aud_course, silent, ack, created_ms, scheduled_at)
-            VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              aud_type, aud_faculty, aud_specialty, aud_course, aud_topic, silent, ack, created_ms, scheduled_at)
+            VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     adminId, target, status, srcChatId, JSON.stringify(srcMessageIds),
-    audience.type, audience.faculty ?? null, audience.specialty ?? null, audience.course ?? null,
+    audience.type, audience.faculty ?? null, audience.specialty ?? null, audience.course ?? null, audience.topic ?? null,
     silent ? 1 : 0, ack ? 1 : 0, now, scheduledAt ?? null);
     return this.lastId();
   }
@@ -437,5 +463,6 @@ export function jobAudience(job) {
     faculty: job.aud_faculty,
     specialty: job.aud_specialty,
     course: job.aud_course,
+    topic: job.aud_topic ?? null,
   };
 }

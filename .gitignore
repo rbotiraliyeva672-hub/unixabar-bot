@@ -14,3 +14,6 @@ node_modules/
 __pycache__/
 venv/
 .venv/
+
+!.dev.vars.example
+!.env.example

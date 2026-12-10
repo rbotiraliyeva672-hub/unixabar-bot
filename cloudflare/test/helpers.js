@@ -123,6 +123,7 @@ export function makeBot({ now = Date.UTC(2026, 10, 30, 6, 0) } = {}) {
       await h.cb(uid, `reg_fac_${fac}`);
       await h.cb(uid, `reg_spec_${spec}`);
       await h.cb(uid, `reg_course_${course}`);
+      await h.cb(uid, "tp_done");
     },
     /** Alarm'larni navbat tugaguncha (yoki limitgacha) "aylantiradi". */
     async runAlarms(max = 50) {

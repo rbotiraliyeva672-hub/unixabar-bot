@@ -3,11 +3,11 @@
 import {
   FACULTIES, FACULTY_NAMES, COURSES, CHUNK_SIZE, ALBUM_WAIT_MS, TICK_MS, RECALL_WINDOW_MS,
   QUESTION_COOLDOWN_MS, QUESTION_MAX_LEN, ARCHIVE_LIMIT, ARCHIVE_DAYS, HISTORY_LIMIT, ALLOWED_UPDATES,
-  SUPPORT_USERNAMES,
+  SUPPORT_USERNAMES, TOPICS, MANDATORY_TOPIC,
 } from "./config.js";
 import {
   esc, fullName, btn, column, single, pick, idFrom, parseCommand, describeAudience, audienceMatches,
-  canTarget, formatTime, formatShort, parseScheduleTime, toCsv, percent,
+  canTarget, formatTime, formatShort, parseScheduleTime, toCsv, percent, topicLabel,
 } from "./utils.js";
 import { t, normLang, LANGS, LANG_NAMES, DEFAULT_LANG, courseLabel, MENU_ACTIONS, commandsFor } from "./i18n.js";
 import { jobAudience } from "./db.js";
@@ -52,12 +52,28 @@ function mainKeyboard(lang, isAdmin) {
   return { keyboard: rows, resize_keyboard: true, is_persistent: true };
 }
 
-function profileText(lang, u) {
-  return [
+function topicsKb(lang, muted) {
+  const rows = TOPICS.map((tp) => {
+    const mark = tp === MANDATORY_TOPIC ? "🔒" : muted.includes(tp) ? "⬜️" : "✅";
+    return [btn(`${mark} ${topicLabel(lang, tp)}`, `tp_t_${tp}`)];
+  });
+  rows.push([btn(t(lang, "topics.done"), "tp_done")]);
+  return { inline_keyboard: rows };
+}
+
+function topicsSummary(lang, muted) {
+  const on = TOPICS.filter((tp) => tp === MANDATORY_TOPIC || !muted.includes(tp));
+  return on.length === TOPICS.length ? t(lang, "p.topics_all") : on.map((tp) => topicLabel(lang, tp)).join(", ");
+}
+
+function profileText(lang, u, muted = null) {
+  const lines = [
     t(lang, "p.faculty", { v: esc(u.faculty || "—") }),
     t(lang, "p.specialty", { v: esc(u.specialty || "—") }),
     t(lang, "p.course", { v: esc(u.course ? courseLabel(lang, u.course) : "—") }),
-  ].join("\n");
+  ];
+  if (muted) lines.push(t(lang, "p.topics", { v: esc(topicsSummary(lang, muted)) }));
+  return lines.join("\n");
 }
 
 function userLabel(name, username, id) {
@@ -265,7 +281,7 @@ export class Bot {
   get commands() {
     return {
       start: this.cmdStart, help: this.cmdHelp, support: this.cmdSupport, me: this.cmdMe, cancel: this.cmdCancel, lang: this.cmdLang,
-      news: this.cmdNews, ask: this.cmdAsk, admin: this.cmdAdmin, broadcast: this.cmdBroadcast,
+      news: this.cmdNews, topics: this.cmdTopics, ask: this.cmdAsk, admin: this.cmdAdmin, broadcast: this.cmdBroadcast,
       history: this.cmdHistory, scheduled: this.cmdScheduled, stats: this.cmdStats, export: this.cmdExport,
       addadmin: this.cmdAddAdmin, admins: this.cmdAdmins, removeadmin: this.cmdRemoveAdmin,
     };
@@ -335,8 +351,20 @@ export class Bot {
     const tr = this.tr(uid);
     const user = this.db.getUser(uid);
     if (!user) return this.send(uid, tr("not_registered"));
-    return this.send(uid, `${tr("p.title")}\n\n${profileText(tr.lang, user)}`,
-      column([btn(tr("btn.edit_profile"), "reg_change"), btn(tr("btn.change_lang"), "set_lang")]));
+    return this.send(uid, `${tr("p.title")}\n\n${profileText(tr.lang, user, this.db.mutedTopics(uid))}`,
+      column([
+        btn(tr("btn.edit_profile"), "reg_change"),
+        btn(tr("btn.topics"), "set_topics"),
+        btn(tr("btn.change_lang"), "set_lang"),
+      ]));
+  }
+
+  async cmdTopics(msg) {
+    const uid = msg.from.id;
+    const tr = this.tr(uid);
+    if (!this.db.getUser(uid)) return this.send(uid, tr("not_registered"));
+    this.db.setState(uid, "topics");
+    return this.send(uid, tr("topics.prompt"), topicsKb(tr.lang, this.db.mutedTopics(uid)));
   }
 
   async cmdCancel(msg) {
@@ -354,7 +382,7 @@ export class Bot {
     if (!user) return this.send(uid, tr("need_register"));
     const since = this.now() - ARCHIVE_DAYS * 24 * 3600 * 1000;
     const items = this.db.archive(since, 50)
-      .filter((j) => audienceMatches(jobAudience(j), user))
+      .filter((j) => audienceMatches(jobAudience(j), user, this.db.mutedTopics(uid)))
       .slice(0, ARCHIVE_LIMIT)
       .reverse();
     if (!items.length) return this.send(uid, tr("news.none", { days: ARCHIVE_DAYS }));
@@ -495,6 +523,12 @@ export class Bot {
     for (const c of COURSES) lines.push(`🎓 ${courseLabel(lang, c)}: <b>${by("course", c)}</b>`);
     const noCourse = rows.filter((r) => !r.course).reduce((a, r) => a + r.n, 0);
     if (noCourse) lines.push(T("stats.no_course", { n: noCourse }));
+    const mutes = this.db.topicMuteCounts(scope);
+    lines.push("", T("stats.by_topic"));
+    for (const tp of TOPICS) {
+      const subs = total - (tp === MANDATORY_TOPIC ? 0 : mutes[tp] ?? 0);
+      lines.push(`${topicLabel(lang, tp)}: <b>${subs}</b>`);
+    }
     return lines.join("\n");
   }
 
@@ -719,6 +753,14 @@ export class Bot {
       coursesKb(lang, "bc_course_", "bc_back_main", true));
   }
 
+  askTopic(uid, E, audience) {
+    const lang = this.langOf(uid);
+    this.db.setState(uid, "bc_topic", { audience });
+    const rows = TOPICS.map((tp) => [btn(topicLabel(lang, tp), `bc_topic_${tp}`)]);
+    rows.push([btn(t(lang, "back"), "bc_back_main")]);
+    return E(t(lang, "bc.choose_topic", { aud: esc(describeAudience(audience, lang)) }), { inline_keyboard: rows });
+  }
+
   askForMessage(uid, E, audience) {
     const lang = this.langOf(uid);
     this.db.setState(uid, "bc_wait_msg", { audience });
@@ -914,10 +956,36 @@ export class Bot {
       const course = pick(COURSES, data, "reg_course_");
       if (!course || !FACULTIES[faculty]?.includes(specialty)) return outdated("/start");
       await this.answer(cb);
+      // Profil darhol saqlanadi; mavzular qadami ixtiyoriy (standart — hammasi yoqilgan)
       this.db.saveUser(cb.from, fullName(cb.from), faculty, specialty, course);
       if (!this.db.getLang(uid)) this.db.setLang(uid, tr.lang);
+      this.db.setState(uid, "reg_topics");
+      return E(tr("topics.prompt"), topicsKb(tr.lang, this.db.mutedTopics(uid)));
+    }
+
+    // --- bildirishnoma mavzulari ---
+    if (data === "set_topics") {
+      if (!this.db.getUser(uid)) return this.answer(cb, tr("not_registered"), true);
+      await this.answer(cb);
+      this.db.setState(uid, "topics");
+      return E(tr("topics.prompt"), topicsKb(tr.lang, this.db.mutedTopics(uid)));
+    }
+    if ((st.state === "reg_topics" || st.state === "topics") && data.startsWith("tp_t_")) {
+      const topic = data.slice("tp_t_".length);
+      if (!TOPICS.includes(topic)) return outdated("/topics");
+      if (topic === MANDATORY_TOPIC) return this.answer(cb, tr("topics.locked"), true);
+      const muted = this.db.mutedTopics(uid);
+      this.db.setTopicMuted(uid, topic, !muted.includes(topic));
+      await this.answer(cb);
+      return E(tr("topics.prompt"), topicsKb(tr.lang, this.db.mutedTopics(uid)));
+    }
+    if ((st.state === "reg_topics" || st.state === "topics") && data === "tp_done") {
+      await this.answer(cb, tr("topics.saved"));
       this.db.clearState(uid);
-      await E(tr("reg.done", { profile: profileText(tr.lang, { faculty, specialty, course }) }));
+      const user = this.db.getUser(uid);
+      const profile = profileText(tr.lang, user, this.db.mutedTopics(uid));
+      if (st.state === "topics") return E(`${tr("topics.saved")}\n\n${profile}`);
+      await E(tr("reg.done", { profile }));
       return this.send(uid, tr("main_menu"), mainKeyboard(tr.lang, !!this.db.getAdmin(uid)));
     }
 
@@ -995,7 +1063,13 @@ export class Bot {
       const course = data === "bc_course_all" ? null : pick(COURSES, data, "bc_course_");
       if (data !== "bc_course_all" && !course) return outdated("/broadcast");
       await this.answer(cb);
-      return this.askForMessage(uid, E, { ...st.data.audience, course });
+      return this.askTopic(uid, E, { ...st.data.audience, course });
+    }
+    if (st.state === "bc_topic" && data.startsWith("bc_topic_")) {
+      const topic = data.slice("bc_topic_".length);
+      if (!TOPICS.includes(topic)) return outdated("/broadcast");
+      await this.answer(cb);
+      return this.askForMessage(uid, E, { ...st.data.audience, topic });
     }
 
     // --- e'lon: ko'rib chiqish va yuborish ---

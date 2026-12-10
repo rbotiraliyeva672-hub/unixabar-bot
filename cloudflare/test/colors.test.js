@@ -47,6 +47,7 @@ test("botning BARCHA tugmalari rangli (to'liq ssenariylar bo'ylab)", async () =>
   await h.cb(SUPER, "bc_fac_0");
   await h.cb(SUPER, "bc_spec_0");
   await h.cb(SUPER, "bc_course_all");
+  await h.cb(SUPER, "bc_topic_muhim");
   await h.msg(SUPER, "E'lon");
   await h.cb(SUPER, "bc_t_silent");
   await h.cb(SUPER, "bc_send");
