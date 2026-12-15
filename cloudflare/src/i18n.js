@@ -7,6 +7,7 @@ export const DEFAULT_LANG = "uz";
 export const LANG_NAMES = { uz: "🇺🇿 O'zbekcha", ru: "🇷🇺 Русский", en: "🇬🇧 English" };
 
 const uz = {
+  "news.welcome": "📢 <b>Siz ro‘yxatdan o‘tgunga qadar chiqqan so‘nggi e’lonlar</b> ({n} ta) — hech narsani o‘tkazib yubormang:",
   "export.sheet": "Talabalar",
   "export.active": "Faol",
   "export.inactive": "Botni to'xtatgan",
@@ -272,6 +273,7 @@ const uz = {
 };
 
 const ru = {
+  "news.welcome": "📢 <b>Последние объявления, вышедшие до вашей регистрации</b> ({n}) — чтобы вы ничего не пропустили:",
   "export.sheet": "Студенты",
   "export.active": "Активен",
   "export.inactive": "Остановил бота",
@@ -537,6 +539,7 @@ const ru = {
 };
 
 const en = {
+  "news.welcome": "📢 <b>Latest announcements published before you joined</b> ({n}) — so you don’t miss anything:",
   "export.sheet": "Students",
   "export.active": "Active",
   "export.inactive": "Stopped the bot",

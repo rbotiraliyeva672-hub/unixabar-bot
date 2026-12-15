@@ -69,6 +69,7 @@ export const QUESTION_COOLDOWN_MS = 60 * 1000;
 export const QUESTION_MAX_LEN = 1500;
 export const ARCHIVE_LIMIT = 5;
 export const ARCHIVE_DAYS = 30;
+export const WELCOME_NEWS_LIMIT = 3; // yangi talabaga ro'yxatdan keyin darhol
 export const HISTORY_LIMIT = 10;
 
 export const ALLOWED_UPDATES = ["message", "callback_query", "my_chat_member"];

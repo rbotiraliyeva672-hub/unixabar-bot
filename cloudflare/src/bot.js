@@ -2,7 +2,7 @@
 // shuning uchun to'liq oqimlarni Node'da testlash mumkin (test/ papkasiga qarang).
 import {
   FACULTIES, FACULTY_NAMES, COURSES, CHUNK_SIZE, ALBUM_WAIT_MS, TICK_MS, RECALL_WINDOW_MS,
-  QUESTION_COOLDOWN_MS, QUESTION_MAX_LEN, ARCHIVE_LIMIT, ARCHIVE_DAYS, HISTORY_LIMIT, ALLOWED_UPDATES,
+  QUESTION_COOLDOWN_MS, QUESTION_MAX_LEN, ARCHIVE_LIMIT, ARCHIVE_DAYS, HISTORY_LIMIT, ALLOWED_UPDATES, WELCOME_NEWS_LIMIT,
   SUPPORT_USERNAMES, TOPICS, MANDATORY_TOPIC,
 } from "./config.js";
 import {
@@ -382,16 +382,24 @@ export class Bot {
 
   async cmdNews(msg) {
     const uid = msg.from.id;
+    if (!this.db.getUser(uid)) return this.send(uid, this.tr(uid)("need_register"));
+    return this.sendRecentNews(uid, { limit: ARCHIVE_LIMIT, headerKey: "news.header" });
+  }
+
+  /**
+   * Talabaga mos so'nggi e'lonlar (fakultet, yo'nalish, kurs va o'chirilmagan mavzular bo'yicha), eskisidan yangisiga.
+   * quietIfEmpty — mos e'lon bo'lmasa hech narsa yubormaslik (yangi talabani xush kelibsiz oqimida).
+   */
+  async sendRecentNews(uid, { limit, headerKey, quietIfEmpty = false }) {
     const tr = this.tr(uid);
     const user = this.db.getUser(uid);
-    if (!user) return this.send(uid, tr("need_register"));
     const since = this.now() - ARCHIVE_DAYS * 24 * 3600 * 1000;
     const items = this.db.archive(since, 50)
       .filter((j) => audienceMatches(jobAudience(j), user, this.db.mutedTopics(uid)))
-      .slice(0, ARCHIVE_LIMIT)
+      .slice(0, limit)
       .reverse();
-    if (!items.length) return this.send(uid, tr("news.none", { days: ARCHIVE_DAYS }));
-    await this.send(uid, tr("news.header", { n: items.length }));
+    if (!items.length) return quietIfEmpty ? null : this.send(uid, tr("news.none", { days: ARCHIVE_DAYS }));
+    await this.send(uid, tr(headerKey, { n: items.length }));
     for (const j of items) {
       await this.send(uid, `🗓 <i>${formatTime(j.started_at)} · ${esc(jobTarget(tr.lang, j))}</i>`);
       const ids = JSON.parse(j.src_message_ids);
@@ -1035,9 +1043,10 @@ export class Bot {
       if (!course || !FACULTIES[faculty]?.includes(specialty)) return outdated("/start");
       await this.answer(cb);
       // Profil darhol saqlanadi; mavzular qadami ixtiyoriy (standart — hammasi yoqilgan)
+      const isNew = !this.db.getUser(uid);
       this.db.saveUser(cb.from, fullName(cb.from), faculty, specialty, course);
       if (!this.db.getLang(uid)) this.db.setLang(uid, tr.lang);
-      this.db.setState(uid, "reg_topics");
+      this.db.setState(uid, "reg_topics", { isNew });
       return E(tr("topics.prompt"), topicsKb(tr.lang, this.db.mutedTopics(uid)));
     }
 
@@ -1064,7 +1073,12 @@ export class Bot {
       const profile = profileText(tr.lang, user, this.db.mutedTopics(uid));
       if (st.state === "topics") return E(`${tr("topics.saved")}\n\n${profile}`);
       await E(tr("reg.done", { profile }));
-      return this.send(uid, tr("main_menu"), mainKeyboard(tr.lang, !!this.db.getAdmin(uid)));
+      await this.send(uid, tr("main_menu"), mainKeyboard(tr.lang, !!this.db.getAdmin(uid)));
+      // Yangi talaba ro'yxatdan o'tgunga qadar chiqqan muhim e'lonlarni o'tkazib yubormasin
+      if (st.data.isNew) {
+        await this.sendRecentNews(uid, { limit: WELCOME_NEWS_LIMIT, headerKey: "news.welcome", quietIfEmpty: true });
+      }
+      return null;
     }
 
     // --- admin panel ---
