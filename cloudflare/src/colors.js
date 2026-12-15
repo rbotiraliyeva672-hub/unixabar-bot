@@ -19,12 +19,13 @@ const EXACT = {
   // bekor qilish
   bc_cancel: "danger", adm_cancel: "danger", lang_en: "danger",
   // mavzular: muhim — qizil, tayyor — yashil
-  tp_done: "success", set_topics: "success", tp_t_muhim: "danger", bc_topic_muhim: "danger",
+  pnl_reads: "success", tp_done: "success", set_topics: "success", tp_t_muhim: "danger", bc_topic_muhim: "danger",
 };
 
 const PREFIX = [
   [/^ack_\d/, "success"],
   [/^bh_\d/, "primary"],
+  [/^rdcsv_\d/, "success"],
   [/^(br|bry)_\d/, "danger"],
   [/^sc_cancel_/, "danger"],
   [/^adm_del_/, "danger"],

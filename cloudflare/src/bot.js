@@ -475,6 +475,7 @@ export class Bot {
     const markup = column([
       btn(t(lang, "pnl.new"), "pnl_new"),
       btn(t(lang, "pnl.sched"), "pnl_sched"),
+      btn(t(lang, "pnl.reads"), "pnl_reads"),
       btn(t(lang, "pnl.hist"), "pnl_hist"),
       btn(t(lang, "pnl.stats"), "pnl_stats"),
       btn(t(lang, "pnl.export"), "pnl_export"),
@@ -593,6 +594,51 @@ export class Bot {
     return this.send(uid, v.text, v.markup);
   }
 
+  /** O'qilganlik statistikasi: umumiy natija va har bir e'lon bo'yicha foiz, 1 va 24 soatlik kesim. */
+  readsView(lang, admin) {
+    const T = (k, v) => t(lang, k, v);
+    const jobs = this.db.readStats(this.scopeOf(admin), HISTORY_LIMIT);
+    if (!jobs.length) return { text: `${T("reads.title")}\n\n${T("reads.empty")}`, markup: single(T("pnl.back"), "pnl_home") };
+    const delivered = jobs.reduce((a, j) => a + j.success, 0);
+    const acks = jobs.reduce((a, j) => a + j.acks, 0);
+    const bar = (p) => "▰".repeat(Math.round(p / 10)) + "▱".repeat(10 - Math.round(p / 10));
+    const lines = [T("reads.title"), "", T("reads.summary", { n: jobs.length, delivered, acks, p: percent(acks, delivered) }), ""];
+    const buttons = [];
+    for (const j of jobs) {
+      const p = percent(j.acks, j.success);
+      lines.push(T("reads.row", {
+        id: j.id, when: j.started_at ? formatShort(j.started_at) : "—", target: esc(jobTarget(lang, j)),
+        bar: bar(p), p, acks: j.acks, delivered: j.success, h1: j.acks_1h, h24: j.acks_24h,
+      }));
+      buttons.push(btn(`👀 #${j.id} · ${p}%`, `bh_${j.id}`));
+    }
+    const rows = [];
+    for (let i = 0; i < buttons.length; i += 2) rows.push(buttons.slice(i, i + 2));
+    rows.push([btn(T("pnl.back"), "pnl_home")]);
+    return { text: lines.join("\n"), markup: { inline_keyboard: rows } };
+  }
+
+  /** Kim tanishgani CSV: talaba, yuborilgandan necha daqiqada bosgan. */
+  async exportAcksCsv(uid, job) {
+    const tr = this.tr(uid);
+    const rows = this.db.ackExport(job.id);
+    const csv = toCsv(tr("reads.csv_headers"), rows.map((r) => [
+      r.user_id, r.full_name, r.username ? "@" + r.username : "", r.faculty, r.specialty,
+      r.course ? courseLabel(tr.lang, r.course) : "",
+      r.at ? tr("export.yes") : tr("export.no"),
+      r.at ? formatTime(r.at) : "",
+      r.at && job.started_at ? Math.max(0, Math.round((r.at - job.started_at) / 60000)) : "",
+    ]));
+    const acks = rows.filter((r) => r.at).length;
+    try {
+      await this.api.sendDocument(uid, `unixabar_elon_${job.id}_tanishdim.csv`, csv,
+        tr("reads.csv_caption", { id: job.id, acks, total: rows.length, p: percent(acks, rows.length) }));
+    } catch (e) {
+      console.log("[ack export]", e.message);
+      await this.send(uid, tr("export.failed"));
+    }
+  }
+
   jobView(lang, job) {
     const T = (k, v) => t(lang, k, v);
     const status = T(`job.st.${job.status}`, { time: job.scheduled_at ? formatTime(job.scheduled_at) : "" });
@@ -604,6 +650,7 @@ export class Bot {
       if (job.ack) {
         const acks = this.db.ackCount(job.id);
         lines.push(T("job.acks", { n: acks, p: percent(acks, job.success) }));
+        if (job.started_at) lines.push(T("reads.timing", this.db.ackTiming(job.id, job.started_at)));
       }
       if (job.recalled_count) lines.push(T("job.recalled", { n: job.recalled_count }));
     }
@@ -612,6 +659,7 @@ export class Bot {
       this.now() - job.started_at < RECALL_WINDOW_MS;
     const markup = column([
       btn(T("job.refresh"), `bh_${job.id}`),
+      job.ack && job.success > 0 ? btn(T("reads.csv_btn"), `rdcsv_${job.id}`) : null,
       canRecall ? btn(T("job.recall"), `br_${job.id}`) : null,
       job.status === "scheduled" ? btn(T("job.cancel_plan"), `sc_cancel_${job.id}`) : null,
       btn(T("job.back_hist"), "pnl_hist"),
@@ -1000,6 +1048,7 @@ export class Bot {
         case "pnl_new": this.db.setState(uid, "bc_type"); return E(this.menuTitle(L, admin), this.broadcastMenu(L, admin));
         case "pnl_sched": { const v = this.scheduledView(L, admin); return E(v.text, v.markup); }
         case "pnl_hist": { const v = this.historyView(L, admin); return E(v.text, v.markup); }
+        case "pnl_reads": { const v = this.readsView(L, admin); return E(v.text, v.markup); }
         case "pnl_stats": return E(this.statsView(L, admin), single(tr("pnl.back"), "pnl_home"));
         case "pnl_export": return this.exportCsv(uid, admin);
         case "pnl_admins": {
@@ -1100,7 +1149,8 @@ export class Bot {
     }
 
     // --- tarix, qaytarib olish, rejalar ---
-    if (data.startsWith("bh_") || data.startsWith("br_") || data.startsWith("bry_") || data.startsWith("sc_cancel_")) {
+    if (data.startsWith("bh_") || data.startsWith("br_") || data.startsWith("bry_") || data.startsWith("sc_cancel_") ||
+        data.startsWith("rdcsv_")) {
       return this.onJobCallback(cb, data, E, tr);
     }
 
@@ -1158,9 +1208,14 @@ export class Bot {
   async onJobCallback(cb, data, E, tr) {
     const uid = cb.from.id;
     const admin = this.db.getAdmin(uid);
-    const prefix = ["bry_", "bh_", "br_", "sc_cancel_"].find((p) => data.startsWith(p));
+    const prefix = ["bry_", "bh_", "br_", "sc_cancel_", "rdcsv_"].find((p) => data.startsWith(p));
     const job = this.db.getJob(idFrom(data, prefix));
     if (!admin || !this.jobVisible(admin, job)) return this.answer(cb, tr("no_access"), true);
+
+    if (prefix === "rdcsv_") {
+      await this.answer(cb, tr("pnl.export_wait"));
+      return this.exportAcksCsv(uid, job);
+    }
 
     if (prefix === "bh_") {
       await this.answer(cb);

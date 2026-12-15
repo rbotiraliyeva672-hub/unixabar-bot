@@ -440,6 +440,43 @@ export class Db {
       now, adminId, questionId);
   }
 
+  // ----------------------------- o'qilganlik -------------------------------
+
+  /**
+   * «Tanishdim» yoqilgan e'lonlar va ularning o'qilganligi: jami, 1 soat va 24 soat ichida.
+   * faculty = null — hammasi (super admin).
+   */
+  readStats(faculty, limit) {
+    const scope = faculty ? "AND b.aud_faculty = ? AND b.aud_type != 'all'" : "";
+    const args = faculty ? [faculty, limit] : [limit];
+    return this.q(`SELECT b.*,
+        (SELECT COUNT(*) FROM acks a WHERE a.job_id = b.id) AS acks,
+        (SELECT COUNT(*) FROM acks a WHERE a.job_id = b.id AND a.at - b.started_at <= 3600000) AS acks_1h,
+        (SELECT COUNT(*) FROM acks a WHERE a.job_id = b.id AND a.at - b.started_at <= 86400000) AS acks_24h
+      FROM broadcasts b
+      WHERE b.ack = 1 AND b.status IN ('running', 'done', 'recalling', 'recalled') ${scope}
+      ORDER BY b.id DESC LIMIT ?`, ...args);
+  }
+
+  /** Bitta e'lon: yuborilgandan 1 va 24 soat ichida nechta «Tanishdim». */
+  ackTiming(jobId, startedAt) {
+    const r = this.q1(`SELECT
+        SUM(CASE WHEN at - ? <= 3600000 THEN 1 ELSE 0 END) AS h1,
+        SUM(CASE WHEN at - ? <= 86400000 THEN 1 ELSE 0 END) AS h24
+      FROM acks WHERE job_id = ?`, startedAt, startedAt, jobId);
+    return { h1: r?.h1 ?? 0, h24: r?.h24 ?? 0 };
+  }
+
+  /** E'lon yetib borgan har bir talaba: kim, qachon «Tanishdim» bosgan (yoki bosmagan). */
+  ackExport(jobId) {
+    return this.q(`SELECT u.user_id, u.full_name, u.username, u.faculty, u.specialty, u.course, a.at
+                   FROM deliveries d
+                   JOIN users u ON u.user_id = d.user_id
+                   LEFT JOIN acks a ON a.job_id = d.job_id AND a.user_id = d.user_id
+                   WHERE d.job_id = ?
+                   ORDER BY a.at IS NULL, a.at, u.full_name`, jobId);
+  }
+
   unansweredCount(faculty = null) {
     return faculty
       ? this.q1("SELECT COUNT(*) AS n FROM questions WHERE answered_at IS NULL AND faculty = ?", faculty).n

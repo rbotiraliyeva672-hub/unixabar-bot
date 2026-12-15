@@ -7,6 +7,15 @@ export const DEFAULT_LANG = "uz";
 export const LANG_NAMES = { uz: "🇺🇿 O'zbekcha", ru: "🇷🇺 Русский", en: "🇬🇧 English" };
 
 const uz = {
+  "pnl.reads": "👀 O'qilganlik statistikasi",
+  "reads.title": "👀 <b>O'qilganlik statistikasi</b>\n<i>«Tanishdim» tugmasi yoqilgan e'lonlar</i>",
+  "reads.empty": "Hali «Tanishdim» tugmali e'lonlar yo'q. E'lon yuborishda «👀 Tanishdim» yoqilgan bo'lsin — keyin bu yerda kim o'qigani ko'rinadi.",
+  "reads.summary": "So'nggi {n} ta e'lon: yetib bordi <b>{delivered}</b>, «Tanishdim» bosdi <b>{acks}</b> — <b>{p}%</b>",
+  "reads.row": "<b>#{id}</b> · {when} · {target}\n{bar} <b>{p}%</b> — {acks}/{delivered} · 1 soatda {h1} · 24 soatda {h24}\n",
+  "reads.timing": "⏱ 1 soat ichida: <b>{h1}</b> · 24 soat ichida: <b>{h24}</b>",
+  "reads.csv_btn": "📥 Kim tanishdi (CSV)",
+  "reads.csv_headers": ["Telegram ID","F.I.Sh","Username","Fakultet","Yo'nalish","Kurs","Tanishdi","Qachon (Toshkent)","Necha daqiqada"],
+  "reads.csv_caption": "📥 E'lon #{id}: {total} ta talabadan {acks} tasi tanishdi ({p}%)",
   "topic.muhim": "Muhim e'lonlar",
   "topic.study": "Dars jadvali va imtihonlar",
   "topic.contests": "Tanlovlar va «Zakovat»",
@@ -260,6 +269,15 @@ const uz = {
 };
 
 const ru = {
+  "pnl.reads": "👀 Статистика прочтений",
+  "reads.title": "👀 <b>Статистика прочтений</b>\n<i>Объявления с кнопкой «Ознакомлен»</i>",
+  "reads.empty": "Пока нет объявлений с кнопкой «Ознакомлен». Включите «👀 Ознакомлен» при отправке — и здесь появится, кто прочитал.",
+  "reads.summary": "Последние {n} объявлений: доставлено <b>{delivered}</b>, нажали «Ознакомлен» <b>{acks}</b> — <b>{p}%</b>",
+  "reads.row": "<b>#{id}</b> · {when} · {target}\n{bar} <b>{p}%</b> — {acks}/{delivered} · за 1 ч {h1} · за 24 ч {h24}\n",
+  "reads.timing": "⏱ За 1 час: <b>{h1}</b> · за 24 часа: <b>{h24}</b>",
+  "reads.csv_btn": "📥 Кто ознакомился (CSV)",
+  "reads.csv_headers": ["Telegram ID","ФИО","Username","Факультет","Направление","Курс","Ознакомлен","Когда (Ташкент)","Через сколько минут"],
+  "reads.csv_caption": "📥 Объявление #{id}: ознакомились {acks} из {total} студентов ({p}%)",
   "topic.muhim": "Важные объявления",
   "topic.study": "Расписание и экзамены",
   "topic.contests": "Конкурсы и «Заковат»",
@@ -513,6 +531,15 @@ const ru = {
 };
 
 const en = {
+  "pnl.reads": "👀 Read statistics",
+  "reads.title": "👀 <b>Read statistics</b>\n<i>Announcements with the «Got it» button</i>",
+  "reads.empty": "No announcements with the «Got it» button yet. Turn on «👀 Got it» when sending — then you'll see who read it here.",
+  "reads.summary": "Last {n} announcements: delivered <b>{delivered}</b>, pressed «Got it» <b>{acks}</b> — <b>{p}%</b>",
+  "reads.row": "<b>#{id}</b> · {when} · {target}\n{bar} <b>{p}%</b> — {acks}/{delivered} · in 1 h {h1} · in 24 h {h24}\n",
+  "reads.timing": "⏱ Within 1 hour: <b>{h1}</b> · within 24 hours: <b>{h24}</b>",
+  "reads.csv_btn": "📥 Who read it (CSV)",
+  "reads.csv_headers": ["Telegram ID","Full name","Username","Faculty","Program","Year","Read","When (Tashkent)","Minutes after sending"],
+  "reads.csv_caption": "📥 Announcement #{id}: {acks} of {total} students read it ({p}%)",
   "topic.muhim": "Important notices",
   "topic.study": "Schedule & exams",
   "topic.contests": "Contests & Zakovat",
