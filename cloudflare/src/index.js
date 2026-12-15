@@ -37,6 +37,14 @@ export default {
       return Response.json(await stub.setup(url.origin));
     }
 
+    // Faqat umumlashtirilgan raqamlar (ism/ID yo'q) — tadqiqot sahifasi uchun; maxfiy kalit bilan
+    if (url.pathname === "/report") {
+      if (request.headers.get("X-Setup-Secret") !== env.WEBHOOK_SECRET) {
+        return new Response("forbidden", { status: 403 });
+      }
+      return Response.json(await stub.report());
+    }
+
     if (url.pathname === "/health") {
       return Response.json(await stub.health());
     }
@@ -77,6 +85,34 @@ export class BotCore extends DurableObject {
       schema: Number(db.q1("SELECT value FROM meta WHERE key = 'schema_version'")?.value ?? 0),
       running: !!db.runningJob(),
       scheduled: db.scheduledList(null).length,
+    };
+  }
+
+  report() {
+    const db = this.bot.db;
+    const count = (sql, ...a) => db.q1(sql, ...a)?.n ?? 0;
+    return {
+      generated_at: new Date().toISOString(),
+      users: {
+        total: count("SELECT COUNT(*) AS n FROM users"),
+        active: count("SELECT COUNT(*) AS n FROM users WHERE is_active = 1"),
+        by_faculty: db.q("SELECT faculty, COUNT(*) AS n FROM users GROUP BY faculty ORDER BY n DESC"),
+        by_course: db.q("SELECT course, COUNT(*) AS n FROM users GROUP BY course ORDER BY course"),
+        by_lang: db.q("SELECT p.lang, COUNT(*) AS n FROM users u LEFT JOIN prefs p ON p.user_id = u.user_id GROUP BY p.lang"),
+        by_day: db.q("SELECT substr(registered_at, 1, 10) AS day, COUNT(*) AS n FROM users GROUP BY day ORDER BY day"),
+      },
+      topic_mutes: db.q("SELECT topic, COUNT(*) AS n FROM topic_mutes GROUP BY topic"),
+      admins: db.q("SELECT role, COUNT(*) AS n FROM admins GROUP BY role"),
+      broadcasts: db.q(`SELECT b.id, b.status, b.aud_type, b.aud_course, b.aud_topic, b.total, b.success, b.blocked,
+          b.failed, b.ack, b.silent, b.started_at, b.recalled_count,
+          (SELECT COUNT(*) FROM acks a WHERE a.job_id = b.id) AS acks,
+          (SELECT COUNT(*) FROM acks a WHERE a.job_id = b.id AND a.at - b.started_at <= 3600000) AS acks_1h,
+          (SELECT COUNT(*) FROM acks a WHERE a.job_id = b.id AND a.at - b.started_at <= 86400000) AS acks_24h
+        FROM broadcasts b ORDER BY b.id`),
+      questions: {
+        total: count("SELECT COUNT(*) AS n FROM questions"),
+        answered: count("SELECT COUNT(*) AS n FROM questions WHERE answered_at IS NOT NULL"),
+      },
     };
   }
 

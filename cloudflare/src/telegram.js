@@ -36,14 +36,14 @@ export class TelegramApi {
     }
   }
 
-  async sendDocument(chatId, filename, content, caption) {
+  async sendDocument(chatId, filename, content, caption, mime = "application/octet-stream") {
     const form = new FormData();
     form.append("chat_id", String(chatId));
     if (caption) {
       form.append("caption", caption);
       form.append("parse_mode", "HTML");
     }
-    form.append("document", new Blob([content], { type: "text/csv" }), filename);
+    form.append("document", new Blob([content], { type: mime }), filename);
     const res = await this.fetch(`${this.base}/sendDocument`, { method: "POST", body: form });
     return this.#parse(res);
   }

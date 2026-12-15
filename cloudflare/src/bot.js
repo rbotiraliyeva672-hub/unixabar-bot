@@ -12,6 +12,11 @@ import {
 import { t, normLang, LANGS, LANG_NAMES, DEFAULT_LANG, courseLabel, MENU_ACTIONS, commandsFor } from "./i18n.js";
 import { jobAudience } from "./db.js";
 import { withColoredButtons } from "./colors.js";
+import { buildXlsx, XLSX_MIME } from "./xlsx.js";
+
+const LANG_LABELS = { uz: "O'zbekcha", ru: "Русский", en: "English" };
+/** SQLite CURRENT_TIMESTAMP ("YYYY-MM-DD HH:MM:SS", UTC) → millisekund. */
+const sqlUtcToMs = (s) => Date.parse(String(s).replace(" ", "T") + "Z");
 
 const SUPER_TARGETS = new Set(["bc_target_all", "bc_target_faculty", "bc_target_specialty"]);
 const OWN_TARGETS = new Set(["bc_own_fac", "bc_own_spec"]);
@@ -541,19 +546,33 @@ export class Bot {
     return this.send(uid, this.statsView(tr.lang, admin));
   }
 
+  /** Talabalar ro'yxati — haqiqiy Excel: kim, qaysi fakultet/kurs, qachon qo'shildi (Toshkent vaqti). */
   async exportCsv(uid, admin) {
     const tr = this.tr(uid);
     const scope = this.scopeOf(admin);
     const rows = this.db.exportUsers(scope);
-    const csv = toCsv(tr("export.headers"), rows.map((r) => [
-      r.user_id, r.full_name, r.username ? "@" + r.username : "", r.faculty, r.specialty,
-      r.course ? courseLabel(tr.lang, r.course) : "", r.lang || "", r.is_active ? tr("export.yes") : tr("export.no"),
-      r.registered_at,
-    ]));
+    const h = tr("export.headers");
+    const widths = [6, 30, 20, 34, 40, 14, 12, 18, 24, 16];
+    const file = buildXlsx({
+      sheetName: tr("export.sheet"),
+      columns: h.map((header, i) => ({ header, width: widths[i] })),
+      rows: rows.map((r, i) => [
+        i + 1,
+        r.full_name || "",
+        r.username ? "@" + r.username : "",
+        r.faculty || "",
+        r.specialty || "",
+        r.course ? courseLabel(tr.lang, r.course) : "",
+        LANG_LABELS[r.lang] || "",
+        r.is_active ? tr("export.active") : tr("export.inactive"),
+        r.registered_at ? formatTime(sqlUtcToMs(r.registered_at)) : "",
+        String(r.user_id),
+      ]),
+    });
     const stamp = formatTime(this.now()).slice(0, 10).split(".").reverse().join("");
     try {
-      await this.api.sendDocument(uid, `unixabar_students_${stamp}.csv`, csv,
-        tr("export.caption", { n: rows.length, scope: scope ? ` (${esc(scope)})` : "" }));
+      await this.api.sendDocument(uid, `unixabar_talabalar_${stamp}.xlsx`, file,
+        tr("export.caption", { n: rows.length, scope: scope ? ` (${esc(scope)})` : "" }), XLSX_MIME);
     } catch (e) {
       console.log("[export]", e.message);
       await this.send(uid, tr("export.failed"));
@@ -622,17 +641,28 @@ export class Bot {
   async exportAcksCsv(uid, job) {
     const tr = this.tr(uid);
     const rows = this.db.ackExport(job.id);
-    const csv = toCsv(tr("reads.csv_headers"), rows.map((r) => [
-      r.user_id, r.full_name, r.username ? "@" + r.username : "", r.faculty, r.specialty,
-      r.course ? courseLabel(tr.lang, r.course) : "",
-      r.at ? tr("export.yes") : tr("export.no"),
-      r.at ? formatTime(r.at) : "",
-      r.at && job.started_at ? Math.max(0, Math.round((r.at - job.started_at) / 60000)) : "",
-    ]));
+    const h = tr("reads.csv_headers");
+    const widths = [6, 30, 20, 34, 40, 14, 12, 22, 16, 16];
+    const file = buildXlsx({
+      sheetName: `#${job.id}`,
+      columns: h.map((header, i) => ({ header, width: widths[i] })),
+      rows: rows.map((r, i) => [
+        i + 1,
+        r.full_name || "",
+        r.username ? "@" + r.username : "",
+        r.faculty || "",
+        r.specialty || "",
+        r.course ? courseLabel(tr.lang, r.course) : "",
+        r.at ? tr("export.yes") : tr("export.no"),
+        r.at ? formatTime(r.at) : "",
+        r.at && job.started_at ? Math.max(0, Math.round((r.at - job.started_at) / 60000)) : "",
+        String(r.user_id),
+      ]),
+    });
     const acks = rows.filter((r) => r.at).length;
     try {
-      await this.api.sendDocument(uid, `unixabar_elon_${job.id}_tanishdim.csv`, csv,
-        tr("reads.csv_caption", { id: job.id, acks, total: rows.length, p: percent(acks, rows.length) }));
+      await this.api.sendDocument(uid, `unixabar_elon_${job.id}_tanishdim.xlsx`, file,
+        tr("reads.csv_caption", { id: job.id, acks, total: rows.length, p: percent(acks, rows.length) }), XLSX_MIME);
     } catch (e) {
       console.log("[ack export]", e.message);
       await this.send(uid, tr("export.failed"));

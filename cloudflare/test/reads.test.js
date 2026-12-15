@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeBot, SUPER, FAC_ADMIN } from "./helpers.js";
+import { makeBot, SUPER, FAC_ADMIN, readXlsxRows } from "./helpers.js";
 import { FACULTY_NAMES } from "../src/config.js";
 
 async function sendWithAck(h, admin = SUPER, path = ["bc_target_all"]) {
@@ -50,10 +50,14 @@ test("«Kim tanishdi» CSV: har bir talaba, vaqt va necha daqiqada", async () =>
 
   await h.cb(SUPER, "rdcsv_1");
   const doc = h.api.of("sendDocument").at(-1);
-  const lines = doc.content.trim().split("\r\n");
-  assert.equal(lines.length, 3, "sarlavha + 2 talaba");
-  assert.match(lines[1], /^102,.*,ha,.*,7$/, "tanishgan birinchi, 7 daqiqada");
-  assert.match(lines[2], /^101,.*,yo'q,,$/);
+  assert.match(doc.filename, /\.xlsx$/);
+  const rows = readXlsxRows(doc.content);
+  assert.equal(rows.length, 3, "sarlavha + 2 talaba");
+  assert.deepEqual(rows[0], ["№", "F.I.Sh", "Username", "Fakultet", "Yo'nalish", "Kurs", "Tanishdi", "Qachon (Toshkent)", "Necha daqiqada", "Telegram ID"]);
+  assert.equal(rows[1][6], "ha", "tanishgan birinchi");
+  assert.equal(rows[1][8], 7, "7 daqiqada");
+  assert.equal(rows[1][9], "102", "Telegram ID matn sifatida");
+  assert.equal(rows[2][6], "yo'q");
   assert.match(doc.caption, /2 ta talabadan 1 tasi tanishdi \(50%\)/);
 });
 

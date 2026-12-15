@@ -226,9 +226,10 @@ export class Db {
     const cols = `u.user_id, u.full_name, u.username, u.faculty, u.specialty, u.course, p.lang,
                   u.is_active, u.registered_at`;
     const from = "FROM users u LEFT JOIN prefs p ON p.user_id = u.user_id";
+    // Eng yangi qo'shilganlar yuqorida
     return faculty
-      ? this.q(`SELECT ${cols} ${from} WHERE u.faculty = ? ORDER BY u.specialty, u.course, u.full_name`, faculty)
-      : this.q(`SELECT ${cols} ${from} ORDER BY u.faculty, u.specialty, u.course, u.full_name`);
+      ? this.q(`SELECT ${cols} ${from} WHERE u.faculty = ? ORDER BY u.registered_at DESC, u.full_name`, faculty)
+      : this.q(`SELECT ${cols} ${from} ORDER BY u.registered_at DESC, u.full_name`);
   }
 
   // ----------------------------- holat (FSM) --------------------------------

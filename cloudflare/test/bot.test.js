@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeBot, SqlAdapter, tgError, SUPER, FAC_ADMIN } from "./helpers.js";
+import { makeBot, SqlAdapter, tgError, SUPER, FAC_ADMIN, readXlsxRows } from "./helpers.js";
 import { Db } from "../src/db.js";
 import { FACULTY_NAMES, FACULTIES } from "../src/config.js";
 import { t } from "../src/i18n.js";
@@ -258,7 +258,16 @@ test("admin panel, statistika, tarix va CSV eksport", async () => {
   assert.match(h.api.lastText(SUPER), /2-kurs: <b>2<\/b>/);
   await h.cb(SUPER, "pnl_export");
   const doc = h.api.of("sendDocument")[0];
-  assert.equal(doc.content.split("\r\n").filter(Boolean).length, 4); // sarlavha + 3
+  assert.match(doc.filename, /^unixabar_talabalar_\d{8}\.xlsx$/);
+  const rows = readXlsxRows(doc.content);
+  assert.equal(rows.length, 4); // sarlavha + 3
+  assert.equal(rows[0][8], "Qo'shilgan vaqti (Toshkent)");
+  assert.deepEqual(rows.slice(1).map((r) => r[0]), [1, 2, 3], "tartib raqami");
+  for (const r of rows.slice(1)) {
+    assert.match(r[8], /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}$/, "qo'shilgan vaqt o'qiladigan formatda");
+    assert.match(r[9], /^\d+$/, "Telegram ID matn");
+    assert.equal(r[7], "Faol");
+  }
   await h.cb(SUPER, "pnl_hist");
   assert.match(h.api.lastText(SUPER), /Hali e'lonlar yo'q/);
 

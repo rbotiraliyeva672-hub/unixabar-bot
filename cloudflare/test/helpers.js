@@ -77,7 +77,20 @@ export class FakeApi {
   }
 }
 
-export const tgError = (code, description, retryAfter) => new TelegramError(description, code, retryAfter);
+/** O'zimiz yaratgan .xlsx (siqilmagan ZIP) ichidan varaq qatorlarini o'qish. */
+export function readXlsxRows(bytes) {
+  const text = new TextDecoder().decode(bytes);
+  const sheet = text.match(/<sheetData>([\s\S]*?)<\/sheetData>/)[1];
+  const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  return [...sheet.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)].map((r) =>
+    [...r[1].matchAll(/<c r="[A-Z]+\d+"[^>]*?(?:t="inlineStr")?[^>]*>([\s\S]*?)<\/c>/g)].map((c) => {
+      const t = c[1].match(/<t[^>]*>([\s\S]*?)<\/t>/);
+      if (t) return unesc(t[1]);
+      return Number(c[1].match(/<v>([\s\S]*?)<\/v>/)[1]);
+    }));
+}
+
+export const tgError =(code, description, retryAfter) => new TelegramError(description, code, retryAfter);
 
 export const SUPER = 1;
 export const FAC_ADMIN = 2;
