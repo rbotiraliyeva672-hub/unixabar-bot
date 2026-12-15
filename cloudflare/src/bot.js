@@ -286,7 +286,7 @@ export class Bot {
   get commands() {
     return {
       start: this.cmdStart, help: this.cmdHelp, support: this.cmdSupport, me: this.cmdMe, cancel: this.cmdCancel, lang: this.cmdLang,
-      news: this.cmdNews, topics: this.cmdTopics, ask: this.cmdAsk, admin: this.cmdAdmin, broadcast: this.cmdBroadcast,
+      news: this.cmdNews, topics: this.cmdTopics, ask: this.cmdAsk, leave: this.cmdLeave, admin: this.cmdAdmin, broadcast: this.cmdBroadcast,
       history: this.cmdHistory, scheduled: this.cmdScheduled, stats: this.cmdStats, export: this.cmdExport,
       addadmin: this.cmdAddAdmin, admins: this.cmdAdmins, removeadmin: this.cmdRemoveAdmin,
     };
@@ -361,7 +361,20 @@ export class Bot {
         btn(tr("btn.edit_profile"), "reg_change"),
         btn(tr("btn.topics"), "set_topics"),
         btn(tr("btn.change_lang"), "set_lang"),
+        btn(tr("btn.leave"), "leave_ask"),
       ]));
+  }
+
+  /** Botdan chiqish: avval tasdiqlash so'raladi. */
+  async cmdLeave(msg) {
+    const uid = msg.from.id;
+    const tr = this.tr(uid);
+    if (!this.db.getUser(uid)) return this.send(uid, tr("not_registered"));
+    return this.send(uid, tr("leave.confirm"), this.leaveKb(tr));
+  }
+
+  leaveKb(tr) {
+    return column([btn(tr("leave.yes"), "leave_yes"), btn(tr("leave.no"), "leave_no")]);
   }
 
   async cmdTopics(msg) {
@@ -1051,6 +1064,27 @@ export class Bot {
     }
 
     // --- bildirishnoma mavzulari ---
+    // --- botdan chiqish ---
+    if (data === "leave_ask") {
+      if (!this.db.getUser(uid)) return this.answer(cb, tr("not_registered"), true);
+      await this.answer(cb);
+      return E(tr("leave.confirm"), this.leaveKb(tr));
+    }
+    if (data === "leave_no") {
+      await this.answer(cb);
+      return E(tr("leave.cancelled"));
+    }
+    if (data === "leave_yes") {
+      if (!this.db.getUser(uid)) return this.answer(cb, tr("not_registered"), true);
+      const isAdmin = !!this.db.getAdmin(uid);
+      await this.answer(cb);
+      this.db.deleteUserData(uid);
+      await E(tr("leave.done_short"));
+      // Tilni ham o'chirdik — xabar oxirgi marta shu tilda; pastki menyu olib tashlanadi
+      await this.send(uid, tr(isAdmin ? "leave.done_admin" : "leave.done"), { remove_keyboard: true }, { footer: false });
+      return this.refreshCommands(uid);
+    }
+
     if (data === "set_topics") {
       if (!this.db.getUser(uid)) return this.answer(cb, tr("not_registered"), true);
       await this.answer(cb);

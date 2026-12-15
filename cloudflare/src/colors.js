@@ -19,6 +19,7 @@ const EXACT = {
   // bekor qilish
   bc_cancel: "danger", adm_cancel: "danger", lang_en: "danger",
   // mavzular: muhim — qizil, tayyor — yashil
+  leave_ask: "danger", leave_yes: "danger", leave_no: "primary",
   pnl_reads: "success", tp_done: "success", set_topics: "success", tp_t_muhim: "danger", bc_topic_muhim: "danger",
 };
 

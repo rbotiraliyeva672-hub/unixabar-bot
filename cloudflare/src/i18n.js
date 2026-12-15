@@ -7,6 +7,15 @@ export const DEFAULT_LANG = "uz";
 export const LANG_NAMES = { uz: "🇺🇿 O'zbekcha", ru: "🇷🇺 Русский", en: "🇬🇧 English" };
 
 const uz = {
+  "btn.leave": "🚪 Botdan chiqish",
+  "leave.confirm": "🚪 <b>Botdan chiqmoqchimisiz?</b>\n\nFakultet, yo‘nalish, kurs, til, mavzular, savollaringiz va «Tanishdim» belgilaringiz <b>butunlay o‘chiriladi</b>. Bot sizni eslab qolmaydi va e’lonlar endi kelmaydi.\n\n<i>Qaytmoqchi bo‘lsangiz — /start bosib, qaytadan ro‘yxatdan o‘tasiz.</i>",
+  "leave.yes": "🚪 Ha, chiqish va ma’lumotlarni o‘chirish",
+  "leave.no": "⬅️ Yo‘q, qolaman",
+  "leave.cancelled": "👍 Siz botda qoldingiz. Hech narsa o‘zgarmadi.",
+  "leave.done_short": "✅ Ma’lumotlaringiz o‘chirildi.",
+  "leave.done": "👋 Siz botdan chiqdingiz. Bot siz haqingizda hech narsani saqlamaydi va e’lonlar endi kelmaydi.\n\nQaytish uchun istalgan vaqtda /start bosing.",
+  "leave.done_admin": "👋 Talaba ma’lumotlaringiz o‘chirildi va e’lonlar endi kelmaydi. Admin huquqingiz saqlanib qoldi — uni faqat super admin olib tashlaydi.\n\nQaytish uchun /start bosing.",
+  "cmd.leave": "Botdan chiqish (ma’lumotlarni o‘chirish)",
   "news.welcome": "📢 <b>Siz ro‘yxatdan o‘tgunga qadar chiqqan so‘nggi e’lonlar</b> ({n} ta) — hech narsani o‘tkazib yubormang:",
   "export.sheet": "Talabalar",
   "export.active": "Faol",
@@ -89,7 +98,7 @@ const uz = {
   "all_courses": "🎓 Barcha kurslar",
   "aud.all": "📢 Barcha talabalar",
 
-  "help.user": "ℹ️ <b>UniXabar</b> — universitet e'lonlari boti.\n\n{archive} — sizga tegishli oxirgi e'lonlar\n{ask} — fakultet adminiga savol\n{profile} — ma'lumotlar va til\n\n/start — bosh menyu\n/support — texnik yordam\n/topics — bildirishnoma mavzulari\n/lang — tilni o'zgartirish\n/cancel — joriy amalni bekor qilish",
+  "help.user": "ℹ️ <b>UniXabar</b> — universitet e'lonlari boti.\n\n{archive} — sizga tegishli oxirgi e'lonlar\n{ask} — fakultet adminiga savol\n{profile} — ma'lumotlar va til\n\n/start — bosh menyu\n/support — texnik yordam\n/topics — bildirishnoma mavzulari\n/lang — tilni o'zgartirish\n/leave — botdan chiqish (ma’lumotlarni o‘chirish)\n/cancel — joriy amalni bekor qilish",
   "help.admin": "\n\n<b>Admin:</b>\n/admin — admin panel\n/broadcast — e'lon yuborish (matn, rasm, albom, fayl, video...)\n/scheduled — rejalashtirilgan e'lonlar\n/history — tarix, o'qilganlik, qaytarib olish\n/stats — statistika\n/export — talabalar ro'yxati (CSV)\n<i>Talaba savoliga javob berish uchun savol xabariga reply qiling.</i>",
   "help.super": "\n/addadmin — admin tayinlash (<code>/addadmin 123456789</code>)\n/admins — adminlar ro'yxati\n/removeadmin — adminni olib tashlash",
 
@@ -273,6 +282,15 @@ const uz = {
 };
 
 const ru = {
+  "btn.leave": "🚪 Выйти из бота",
+  "leave.confirm": "🚪 <b>Выйти из бота?</b>\n\nФакультет, направление, курс, язык, темы, ваши вопросы и отметки «Ознакомлен» будут <b>удалены полностью</b>. Бот вас не запомнит, и объявления больше не будут приходить.\n\n<i>Чтобы вернуться, нажмите /start и зарегистрируйтесь заново.</i>",
+  "leave.yes": "🚪 Да, выйти и удалить данные",
+  "leave.no": "⬅️ Нет, остаюсь",
+  "leave.cancelled": "👍 Вы остались в боте. Ничего не изменилось.",
+  "leave.done_short": "✅ Ваши данные удалены.",
+  "leave.done": "👋 Вы вышли из бота. Бот ничего о вас не хранит, и объявления больше не придут.\n\nЧтобы вернуться, в любой момент нажмите /start.",
+  "leave.done_admin": "👋 Ваши данные студента удалены, объявления больше не придут. Права администратора сохранены — их снимает только супер-админ.\n\nЧтобы вернуться, нажмите /start.",
+  "cmd.leave": "Выйти из бота (удалить данные)",
   "news.welcome": "📢 <b>Последние объявления, вышедшие до вашей регистрации</b> ({n}) — чтобы вы ничего не пропустили:",
   "export.sheet": "Студенты",
   "export.active": "Активен",
@@ -355,7 +373,7 @@ const ru = {
   "all_courses": "🎓 Все курсы",
   "aud.all": "📢 Все студенты",
 
-  "help.user": "ℹ️ <b>UniXabar</b> — бот университетских объявлений.\n\n{archive} — последние объявления для вас\n{ask} — вопрос администратору факультета\n{profile} — данные и язык\n\n/start — главное меню\n/support — техподдержка\n/topics — темы уведомлений\n/lang — сменить язык\n/cancel — отменить текущее действие",
+  "help.user": "ℹ️ <b>UniXabar</b> — бот университетских объявлений.\n\n{archive} — последние объявления для вас\n{ask} — вопрос администратору факультета\n{profile} — данные и язык\n\n/start — главное меню\n/support — техподдержка\n/topics — темы уведомлений\n/lang — сменить язык\n/leave — выйти из бота (удалить данные)\n/cancel — отменить текущее действие",
   "help.admin": "\n\n<b>Админ:</b>\n/admin — админ-панель\n/broadcast — отправить объявление (текст, фото, альбом, файл, видео...)\n/scheduled — запланированные объявления\n/history — история, прочтения, отзыв\n/stats — статистика\n/export — список студентов (CSV)\n<i>Чтобы ответить студенту, сделайте reply на сообщение с вопросом.</i>",
   "help.super": "\n/addadmin — назначить админа (<code>/addadmin 123456789</code>)\n/admins — список админов\n/removeadmin — снять админа",
 
@@ -539,6 +557,15 @@ const ru = {
 };
 
 const en = {
+  "btn.leave": "🚪 Leave the bot",
+  "leave.confirm": "🚪 <b>Leave the bot?</b>\n\nYour faculty, program, year, language, topics, questions and «Got it» marks will be <b>deleted completely</b>. The bot won’t remember you and announcements will stop.\n\n<i>To come back, press /start and register again.</i>",
+  "leave.yes": "🚪 Yes, leave and delete my data",
+  "leave.no": "⬅️ No, stay",
+  "leave.cancelled": "👍 You stayed in the bot. Nothing changed.",
+  "leave.done_short": "✅ Your data has been deleted.",
+  "leave.done": "👋 You have left the bot. It keeps nothing about you, and announcements will stop.\n\nPress /start any time to come back.",
+  "leave.done_admin": "👋 Your student data has been deleted and announcements will stop. Your admin rights remain — only a super admin can remove them.\n\nPress /start to come back.",
+  "cmd.leave": "Leave the bot (delete my data)",
   "news.welcome": "📢 <b>Latest announcements published before you joined</b> ({n}) — so you don’t miss anything:",
   "export.sheet": "Students",
   "export.active": "Active",
@@ -621,7 +648,7 @@ const en = {
   "all_courses": "🎓 All years",
   "aud.all": "📢 All students",
 
-  "help.user": "ℹ️ <b>UniXabar</b> — university announcements bot.\n\n{archive} — latest announcements for you\n{ask} — question to your faculty admin\n{profile} — your details and language\n\n/start — main menu\n/support — tech support\n/topics — notification topics\n/lang — change language\n/cancel — cancel the current action",
+  "help.user": "ℹ️ <b>UniXabar</b> — university announcements bot.\n\n{archive} — latest announcements for you\n{ask} — question to your faculty admin\n{profile} — your details and language\n\n/start — main menu\n/support — tech support\n/topics — notification topics\n/lang — change language\n/leave — leave the bot (delete my data)\n/cancel — cancel the current action",
   "help.admin": "\n\n<b>Admin:</b>\n/admin — admin panel\n/broadcast — send an announcement (text, photo, album, file, video...)\n/scheduled — scheduled announcements\n/history — history, read receipts, recall\n/stats — statistics\n/export — student list (CSV)\n<i>To answer a student, reply to their question message.</i>",
   "help.super": "\n/addadmin — appoint an admin (<code>/addadmin 123456789</code>)\n/admins — list of admins\n/removeadmin — remove an admin",
 
@@ -831,7 +858,7 @@ export const MENU_ACTIONS = (() => {
   return map;
 })();
 
-const USER_CMDS = ["start", "me", "news", "topics", "ask", "support", "lang", "help", "cancel"];
+const USER_CMDS = ["start", "me", "news", "topics", "ask", "support", "lang", "help", "leave", "cancel"];
 const ADMIN_CMDS = ["admin", "broadcast", "history", "scheduled", "stats", "export"];
 const SUPER_CMDS = ["addadmin", "admins", "removeadmin"];
 

@@ -191,6 +191,18 @@ export class Db {
       username || "", fullName, userId);
   }
 
+  /**
+   * Talaba botdan chiqdi: u haqidagi barcha ma'lumotlar o'chiriladi — bot uni eslab qolmaydi.
+   * Admin roli (admins) saqlanadi: uni super admin boshqaradi.
+   * E'lonlarning umumiy hisoblagichlari (broadcasts.success/total) o'zgarmaydi.
+   */
+  deleteUserData(userId) {
+    this.q(`DELETE FROM question_links WHERE question_id IN (SELECT id FROM questions WHERE user_id = ?)`, userId);
+    for (const table of ["questions", "acks", "deliveries", "broadcast_queue", "recall_queue", "topic_mutes", "fsm", "prefs", "users"]) {
+      this.q(`DELETE FROM ${table} WHERE user_id = ?`, userId);
+    }
+  }
+
   setUserActive(userId, active) {
     this.q("UPDATE users SET is_active = ? WHERE user_id = ?", active ? 1 : 0, userId);
   }
