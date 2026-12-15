@@ -49,13 +49,14 @@ Telegram ──webhook──▶ Cloudflare Worker ──▶ Durable Object (SQLi
 - **Cloudflare Workers + Durable Objects** — server kerak emas, bepul tarifda 24/7 ishlaydi
 - Ommaviy yuborish fon rejimida, Telegram limitlariga mos (≈25 xabar/s, 429 da kutish)
 - Versiyalangan DB migratsiyalari, takroriy update'lardan himoya, webhook maxfiy kaliti
-- **39 avtomatik test** (Node `node:test` + `node:sqlite`, tashqi bog'liqliksiz)
+- **42 avtomatik test** (Node `node:test` + `node:sqlite`, tashqi bog'liqliksiz)
 
 ## Loyiha tuzilmasi
 
 | Papka | Tavsif |
 |---|---|
 | [`cloudflare/`](cloudflare/) | Ishlab turgan bot (JavaScript): `src/bot.js`, `src/db.js`, `src/i18n.js`, testlar |
+| [`docs/MVP_pasport.md`](docs/MVP_pasport.md) | Актуальный паспорт MVP: стек, ИИ, результаты проверки, изменения с 30.11 |
 | [`site/`](site/) | O'zbek tilidagi sayt (Cloudflare Workers Static Assets): `cd site && npx wrangler deploy` |
 | [`video/`](video/) | 45 soniyalik promo-video (Remotion) va original musiqa generatori |
 | [`branding/`](branding/) | Logotip (SVG/PNG) |
